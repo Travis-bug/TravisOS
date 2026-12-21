@@ -10,6 +10,11 @@ case "${1:-}" in
 		exec tmux -f "$SHARE/tmux.conf" new-session -A -s main "$welcome"
 		;;
 	cloud)
+		# Wi-Fi joins a few seconds after autologin, so wait up to 30 s first.
+		if ! nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
+			echo "Waiting for Wi-Fi..."
+			nm-online -q -t 30 2>/dev/null || true
+		fi
 		if ! nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
 			echo "Not online yet. Connect first with:  nmtui"
 			echo "Then start cloud mode again with:   travisos-session cloud"
