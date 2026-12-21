@@ -5,13 +5,9 @@ SHARE=/usr/local/share/travisos
 
 case "${1:-}" in
 	terminal)
-		clear
-		cat "$SHARE/banner"
-		/usr/local/bin/travisos-status
-		echo
-		echo "  tmux is starting. Ctrl-b d = detach,  travisos-help = commands"
-		sleep 2
-		exec tmux -f "$SHARE/tmux.conf" new-session -A -s main
+		# The welcome screen runs inside tmux so it stays visible; then a shell.
+		welcome="clear; cat $SHARE/banner; /usr/local/bin/travisos-status; echo; echo '  Type travisos-help for commands.'; echo; exec bash"
+		exec tmux -f "$SHARE/tmux.conf" new-session -A -s main "$welcome"
 		;;
 	cloud)
 		if ! nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
