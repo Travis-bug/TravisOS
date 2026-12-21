@@ -9,4 +9,8 @@ for b in /sys/class/power_supply/BAT*; do
 done
 ram="$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "ram %d/%dM", (t-a)/1024, t/1024}' /proc/meminfo)"
 wifi="$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | sed -n 's/^yes://p' | head -n1)"
-printf '%s  %s  %s' "${bat:-ac}" "$ram" "${wifi:-offline}"
+# not on Wi-Fi (cable, USB tethering)? still report whether we're online
+if [ -z "$wifi" ]; then
+	if ip route get 1.1.1.1 >/dev/null 2>&1; then wifi="online"; else wifi="offline"; fi
+fi
+printf '%s  %s  %s' "${bat:-ac}" "$ram" "$wifi"
