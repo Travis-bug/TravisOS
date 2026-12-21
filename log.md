@@ -125,3 +125,6 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - installed boot menu, after GRUB_TERMINAL_OUTPUT=console + update-grub on the
   Air: text menu with the three modes shows: PASS. Wi-Fi connected after
   first boot (status bar shows the network name): PASS.
+- update path — first update from GitHub on the Air (git clone + layer
+  install.sh): all packages already current, update-grub ran, ended with
+  "[travisos] done (user=travis-bug)": PASS. travisos-updateSYS now installed.
