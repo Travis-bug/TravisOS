@@ -1,17 +1,17 @@
 # Builds travisos.iso on every push and pull request.
-# Pushing a version tag (v0.1.0, v0.2.0, ...) also publishes the ISO as a
-# GitHub Release, so it can be downloaded from the repo's Releases page.
+# On main, if the version in VERSION has no release yet, the workflow creates
+# the tag and a GitHub Release with the ISO, so it can be downloaded from the
+# repo's Releases page. To publish a new version: bump VERSION, push to main.
 name: build
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed only to create the Release on tags
+  contents: write   # needed only to create the tag + Release
 
 jobs:
   build:
@@ -49,11 +49,17 @@ jobs:
             dist/travisos.iso
             dist/travisos.iso.sha256
 
-      - name: Publish release (tags only)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish release (new VERSION on main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/travisos.iso dist/travisos.iso.sha256 \
-            --title "TravisOS $GITHUB_REF_NAME" \
-            --notes-file .github/release-notes.md
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already released; nothing to publish"
+          else
+            gh release create "$tag" dist/travisos.iso dist/travisos.iso.sha256 \
+              --target "$GITHUB_SHA" \
+              --title "TravisOS $tag" \
+              --notes-file .github/release-notes.md
+          fi
