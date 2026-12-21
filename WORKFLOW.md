@@ -46,6 +46,15 @@
   - cloud: checks Wi-Fi, then `startx` rootless Xorg on the same VT ->
     `cloud-xsession` -> openbox (keys only) + Chromium `--kiosk` on the local
     launcher page `cloud/index.html`.
+  - console: `startx` -> `console-xsession` -> openbox + `travisos-games-scan`
+    (writes one RetroArch playlist per `~/Games/<console>` folder with games)
+    -> RetroArch `--fullscreen` with `retroarch.cfg` (copied to
+    `~/.config/retroarch/` on first run). Controller profiles: build.sh fetches
+    libretro/retroarch-joypad-autoconfig at a pinned commit into
+    `/usr/local/share/travisos/autoconfig`.
+  - `tv-output` (cloud + console): xrandr shows only the external display when
+    one is connected; pactl switches the card to its HDMI/DP profile and makes
+    that sink the default.
 
 ## 2. Connections (what talks to what, and how critical)
 
@@ -59,6 +68,9 @@
 | 09_travisos -> generator -> profile.d | `travisos.mode=` kernel arg | 9/10 |
 | profile.d -> travisos-session | mode name | 8/10 |
 | cloud-xsession -> Chromium/openbox | X session | 7/10 |
+| console-xsession -> games-scan -> RetroArch | playlists in ~/.config/retroarch | 7/10 |
+| tv-output -> xrandr / pactl | display + audio routing | 6/10 |
+| build.sh -> joypad autoconfig (GitHub, pinned) | controller profiles | 6/10 |
 | make-art.py -> GRUB theme / splash | PNGs | 3/10 (cosmetic) |
 
 ## 3. Grouped data flow
@@ -73,5 +85,6 @@
 [Layer]      install.sh --> packages, configs, /etc/travisos/user, update-grub
             |
 [Modes]      GRUB entry --travisos.mode--> generator --autologin--> tty1
-             profile.d --> travisos-session --> tmux | X+Chromium kiosk
+             profile.d --> travisos-session --> tmux | X+Chromium kiosk | X+RetroArch
+             tv-output --> picture + sound to the TV (cloud, console)
 ```

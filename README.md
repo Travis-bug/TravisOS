@@ -11,9 +11,12 @@ system for this Mac and adds a boot menu with **modes**:
 |------|--------------|
 | **Terminal** | Logs you in and opens a styled tmux workspace (C, Python, Git ready) |
 | **Cloud gaming** | Boots straight into a full-screen launcher for Xbox Cloud Gaming / GeForce NOW |
-| *(Server, Console — planned)* | |
+| **Console (TV + controller)** | RetroArch full screen on the TV: NES, SNES, Game Boy/Color/Advance, Genesis; 440+ controllers work out of the box |
+| *(Server — planned)* | |
 
-The boot menu remembers the last mode you picked.
+The boot menu remembers the last mode you picked. With a Mini DisplayPort to
+HDMI adapter plugged in, Cloud and Console modes put the picture and sound on
+the TV, so the lid can be closed. Games for Console mode go in `~/Games/<console>/`.
 
 ## Build
 
