@@ -72,3 +72,15 @@ Format: date — scope (unit / integration / hardware) — result — notes
   finishes; the layer itself is covered by the chroot test above.
 - Still untested until real hardware: SD boot on the Air, brcmsmac Wi-Fi in the
   installer, nouveau on the 320M, first boot into Terminal/Cloud mode.
+- integration (QEMU, installed disk only, first boot): GRUB menu -> default
+  Terminal mode after 6 s -> generator autologin on tty1 -> tmux with TravisOS
+  bar. RAM in use after boot: ~255 MB of 1967 MB. zram0 (1180 MB, zstd) and
+  sda3 (975 MB) swap both active. Welcome screen (new in-tmux version, run by
+  hand) shows banner + status: PASS.
+- BUG: after the install the VM rebooted into the installer again because the
+  install media was still attached. On the Mac the SD card would do the same.
+  Root cause: preseed skipped finish-install/reboot_in_progress, the screen
+  that tells you to remove the media. Fix: stop skipping it; README step 5
+  says to take the card out first.
+- BUG (minor): status bar said "offline" on a wired/tethered link because it
+  only asked NetworkManager for Wi-Fi. Fix: fall back to a route check.
