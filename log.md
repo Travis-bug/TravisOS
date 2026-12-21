@@ -42,3 +42,7 @@ Format: date — scope (unit / integration / hardware) — result — notes
     SATA disk as sdb (20 GB, .../ata1/...). pick-disk chose sdb and the only
     partition prompt was "Write the changes to disks?" listing ESP/ext4/swap
     on sdb: PASS. This is the exact SD-card-first case on the real Air.
+- integration (QEMU + OVMF, grub-mkrescue test image) — GRUB theme renders at
+  1440x900 with logo, mode entries, countdown and key hints: PASS. Selected
+  entry was only a colour change -> added select_*.png highlight bar; PASS.
+- QEMU display note: two VGA devices garble screendumps; use one `-device VGA,xres=1440,yres=900`.
