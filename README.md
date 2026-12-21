@@ -35,6 +35,8 @@ Everything is downloaded from `deb.debian.org` and checked against Debian's SHA2
    if you shrank macOS first in Disk Utility to leave free space.
 4. Answer: Wi-Fi network + password, your name, username, password.
    Confirm the one "Write the changes to disks?" screen. Wait ~20–40 min.
+5. At "Installation complete", take the SD card out, then press Continue —
+   otherwise the Mac may start the installer again instead of TravisOS.
 
 ## Layout
 
