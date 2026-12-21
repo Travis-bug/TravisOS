@@ -18,6 +18,11 @@ The boot menu remembers the last mode you picked. With a Mini DisplayPort to
 HDMI adapter plugged in, Cloud and Console modes put the picture and sound on
 the TV, so the lid can be closed. Games for Console mode go in `~/Games/<console>/`.
 
+## Download
+
+Get `travisos.iso` from the [latest release](https://github.com/Travis-bug/TravisOS/releases/latest);
+the release notes have the SD-card steps.
+
 ## Build
 
 ```sh
@@ -25,8 +30,14 @@ the TV, so the lid can be closed. Games for Console mode go in `~/Games/<console
 sh tests/test-pick-disk.sh
 ```
 
-Needs `curl xorriso cpio gzip xz-utils dpkg python3` and `cairocffi` (artwork).
-Everything is downloaded from `deb.debian.org` and checked against Debian's SHA256 lists.
+Needs `curl git xorriso cpio gzip xz-utils dpkg python3` and `cairocffi` (artwork).
+Everything is downloaded from `deb.debian.org` and checked against Debian's SHA256
+lists; controller profiles come from a pinned commit of
+`libretro/retroarch-joypad-autoconfig`.
+
+GitHub Actions runs the lint, the tests and this build on every push. To publish a
+release, bump `VERSION` and push to `main`: the workflow creates the tag and
+attaches the ISO on the Releases page.
 
 ## Install on the MacBook Air
 
