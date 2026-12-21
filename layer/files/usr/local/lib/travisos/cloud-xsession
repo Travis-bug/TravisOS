@@ -7,6 +7,8 @@ xset s off -dpms
 xset s noblank
 unclutter -idle 3 -root &
 openbox --config-file /usr/local/share/travisos/openbox-rc.xml &
+# TV plugged in? picture and sound go there.
+/usr/local/lib/travisos/tv-output
 
 # Chromium tuned for 2 GB of RAM: few renderer processes, small cache.
 exec chromium \

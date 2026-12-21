@@ -25,3 +25,4 @@ EOF
 
 entry terminal "TravisOS  -  Terminal" t
 entry cloud    "TravisOS  -  Cloud gaming" g
+entry console  "TravisOS  -  Console (TV + controller)" p

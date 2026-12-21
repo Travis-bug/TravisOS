@@ -84,3 +84,16 @@ Format: date — scope (unit / integration / hardware) — result — notes
   says to take the card out first.
 - BUG (minor): status bar said "offline" on a wired/tethered link because it
   only asked NetworkManager for Wi-Fi. Fix: fall back to a route check.
+
+## 2026-12-21 (console mode)
+- integration (trixie chroot + Xvfb 1440x900): console-xsession as the user ->
+  RetroArch 1.20.0 full screen, ozone menu; travisos-games-scan created
+  ~/Games/{NES,SNES,GameBoy,GBA,Genesis,saves,states,screenshots,bios} +
+  README.txt and NES/SNES playlists from test files; NES entry shows in the
+  menu sidebar: PASS. Log errors only from the chroot (no XDG_RUNTIME_DIR, no
+  /dev/snd).
+- build — 442 controller profiles + LICENSE land in the overlay: PASS.
+- Not testable here: real controller input, HDMI/DP audio on nouveau
+  (MCP89 HDA HDMI codec), xrandr output names on the Air, emulator speed on
+  the Core 2 Duo. Apple lists the MacBookAir3,2 as sending audio over Mini
+  DisplayPort with an adapter.

@@ -6,3 +6,6 @@ build/
 dl/
 *.iso
 dist/
+
+# python bytecode
+__pycache__/

@@ -1,5 +1,5 @@
 #!/bin/bash
-# travisos-session <terminal|cloud> — start a TravisOS mode in this console.
+# travisos-session <terminal|cloud|console> — start a TravisOS mode in this console.
 set -u
 SHARE=/usr/local/share/travisos
 
@@ -20,8 +20,13 @@ case "${1:-}" in
 		exec startx /usr/local/lib/travisos/cloud-xsession -- /usr/bin/Xorg :0 \
 			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
 		;;
+	console)
+		# Games run locally, no internet needed. Same rootless X setup as cloud.
+		exec startx /usr/local/lib/travisos/console-xsession -- /usr/bin/Xorg :0 \
+			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
+		;;
 	*)
-		echo "usage: travisos-session terminal|cloud" >&2
+		echo "usage: travisos-session terminal|cloud|console" >&2
 		exit 2
 		;;
 esac
