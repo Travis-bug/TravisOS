@@ -109,3 +109,16 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - integration (QEMU + OVMF, ISO as USB stick): v0.1.1 shows the text menu,
   boots the installer and starts downloading components: PASS.
   Real-hardware result for v0.1.1: pending.
+
+## 2026-12-21 (real hardware, v0.1.1)
+- hardware — v0.1.1 from the SD card: text installer menu shows: PASS.
+  Disk picker chose sdb (APPLE SSD TS128C), not sda (SD Card Reader),
+  confirmed from the installer shell before writing: PASS.
+- install — completed. security.debian.org was unreachable during the install,
+  so the installer commented it out of /etc/apt/sources.list: open item.
+- first boot — kernel 6.12 boots from the SSD, autologin to Terminal mode with
+  tmux, banner, zram (1829M) and swap (975M) active, ~277 MB RAM used: PASS.
+- installed boot menu — screen stays blank with a cursor for the timeout,
+  then the saved default starts: FAIL. Same firmware behaviour as the
+  installer: gfxterm doesn't draw on this Air. Fix: GRUB_TERMINAL_OUTPUT=console
+  (theme no longer used). Status bar showed "offline": Wi-Fi to check.
