@@ -92,4 +92,11 @@ draw("layer/files/usr/local/share/travisos/grub-theme/background.png", 1440, 900
 draw("installer/splash.png", 800, 600,
      "Installer  ·  MacBook Air 2010 edition",
      "Wi-Fi name, a username and a password are all it will ask for", top=0.33)
+# selection bar for the boot menu theme (GRUB "styled box": 9 flat pieces)
+for part in ["c", "n", "s", "e", "w", "ne", "nw", "se", "sw"]:
+    piece = cairo.ImageSurface(cairo.FORMAT_ARGB32, 4, 4)
+    pc = cairo.Context(piece)
+    pc.set_source_rgb(0x1c / 255, 0x2b / 255, 0x40 / 255)
+    pc.paint()
+    piece.write_to_png(f"layer/files/usr/local/share/travisos/grub-theme/select_{part}.png")
 print("art written")
