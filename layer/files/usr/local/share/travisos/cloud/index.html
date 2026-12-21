@@ -15,7 +15,7 @@
   .grid { display:flex; gap:24px; }
   a.tile { width:260px; padding:28px 24px; border:2px solid var(--line); border-radius:14px;
     background:var(--card); color:var(--text); text-decoration:none; outline:none; }
-  a.tile:focus, a.tile:hover { border-color:var(--accent); transform:translateY(-3px); }
+  a.tile:focus { border-color:var(--accent); }
   .name { font-size:24px; font-weight:bold; }
   .what { color:var(--dim); font-size:15px; margin-top:10px; line-height:1.4; }
   footer { color:var(--dim); font-size:15px; text-align:center; line-height:1.7; }
@@ -51,6 +51,8 @@
   // Keyboard and controller (Gamepad API) navigation between the tiles.
   const tiles = [...document.querySelectorAll('a.tile')];
   let i = 0; tiles[0].focus();
+  // the mouse moves the same single selection, so only one tile is ever highlighted
+  tiles.forEach((t, n) => t.addEventListener('mouseenter', () => { i = n; t.focus(); }));
   const move = d => { i = (i + d + tiles.length) % tiles.length; tiles[i].focus(); };
   addEventListener('keydown', e => {
     if (e.key === 'ArrowRight') move(1);
