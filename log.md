@@ -1,0 +1,44 @@
+# log.md — TravisOS build, test and bug log
+
+Format: date — scope (unit / integration / hardware) — result — notes
+
+## 2026-12-20
+- setup — downloads — cdimage.debian.org redirects ISO downloads to mirror hosts
+  the build workspace can't reach. Switched base to the official netboot
+  mini.iso served by deb.debian.org (verified SHA256 against the installer
+  SHA256SUMS). Side benefit: ~64 MB instead of ~790 MB, easily fits the 1 GB SD.
+- setup — installer contents — confirmed the netboot initrd ships brcmsmac.ko and
+  wpa_supplicant, so WPA2 Wi-Fi can work during install once the brcm firmware
+  (bcm43xx-0.fw, bcm43xx_hdr-0.fw from firmware-brcm80211 20250410-2) is added.
+- setup — packages — all planned packages exist in trixie main/non-free-firmware;
+  broadcom-sta-dkms is NOT available as a firmware package, so it is not used.
+
+## Open items
+- [hardware] brcmsmac on the real BCM43224 — untested until first boot on the Air.
+- [hardware] "Keep macOS" layout relies on partman reusing Apple's existing EFI
+  partition — untested.
+- [hardware] SD-card boot from the Air's internal reader — untested.
+- [hardware] Cloud gaming in Chromium at 720p on Core 2 Duo + nouveau — untested.
+
+## 2026-12-21
+- unit — pick-disk.sh — FAIL then PASS. First run: 6/7; case "usb-says-fixed"
+  failed because the USB check matched the text "usb" anywhere in the sysfs
+  path (here, the test's own folder name). Root cause: pattern `*usb*` too loose;
+  a real disk under a path containing "usb" would be skipped. Fix (agreed in
+  implementation, test unchanged): match a USB bus segment `*/usb[0-9]*/*`.
+  Re-run: 7/7 PASS.
+- unit — preseed.cfg — `debconf-set-selections -c` PASS.
+- unit — systemd generator — PASS: mode=cloud writes the documented
+  `agetty -o '-p -f -- \\u' --autologin <user>` drop-in; no mode -> writes nothing.
+- unit — 09_travisos — PASS: emits Terminal + Cloud entries with savedefault and
+  travisos.mode=. Changed Cloud hotkey c -> g (c opens GRUB's command line).
+- lint — shellcheck on every script — clean (info notes suppressed with reasons).
+- integration (QEMU q35 + OVMF EFI, ISO as USB stick, 20 GB SATA disk):
+  - EFI boot -> TravisOS installer menu: PASS. Splash overlapped menu text ->
+    moved artwork down, highlight changed from cyan to blue. Re-check PASS.
+  - Install entry: locale + keyboard skipped, DHCP + mirror automatic,
+    first question = user account: PASS.
+  - Disk choice: USB stick enumerated FIRST as sda (64 MB, .../usb2/...),
+    SATA disk as sdb (20 GB, .../ata1/...). pick-disk chose sdb and the only
+    partition prompt was "Write the changes to disks?" listing ESP/ext4/swap
+    on sdb: PASS. This is the exact SD-card-first case on the real Air.
