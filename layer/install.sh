@@ -21,7 +21,7 @@ PKGS=(
 	tmux htop git curl nano build-essential python3 console-setup
 	# cloud mode: tiny X session + browser + sound
 	xserver-xorg-core xserver-xorg-video-nouveau xserver-xorg-input-libinput
-	xinit openbox chromium unclutter x11-xserver-utils
+	xinit openbox chromium chromium-sandbox unclutter x11-xserver-utils
 	pipewire-pulse wireplumber dbus-user-session fonts-dejavu-core fonts-liberation2
 	# boot menu theme
 	grub-common
