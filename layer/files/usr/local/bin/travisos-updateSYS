@@ -1,0 +1,26 @@
+#!/bin/sh
+# travisos-updateSYS — get the latest TravisOS from GitHub and apply it.
+# Keeps a copy of the repo in ~/TravisOS; your games, Wi-Fi and sign-ins
+# are not touched. Debian's own updates are separate: sudo apt upgrade.
+set -e
+REPO=https://github.com/Travis-bug/TravisOS.git
+SRC="$HOME/TravisOS"
+
+if [ "$(id -u)" = 0 ]; then
+	echo "Run it without sudo: travisos-updateSYS (it asks for your password itself)."
+	exit 1
+fi
+
+if [ -d "$SRC/.git" ]; then
+	echo "Checking GitHub for TravisOS updates..."
+	git -C "$SRC" pull --ff-only
+else
+	echo "Downloading TravisOS from GitHub..."
+	git clone --depth 1 "$REPO" "$SRC"
+fi
+
+echo "Applying it (this takes a few minutes)..."
+sudo bash "$SRC/layer/install.sh"
+
+echo
+echo "TravisOS $(cat "$SRC/VERSION" 2>/dev/null) is applied. Restart to use it:  sudo reboot"
