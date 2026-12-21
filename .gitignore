@@ -1,0 +1,8 @@
+# local working state (never committed)
+Context.md
+
+# build output and downloads
+build/
+dl/
+*.iso
+dist/
