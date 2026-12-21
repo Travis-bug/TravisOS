@@ -1,0 +1,60 @@
+# Builds travisos.iso on every push and pull request.
+# Pushing a version tag (v0.1.0, v0.2.0, ...) also publishes the ISO as a
+# GitHub Release, so it can be downloaded from the repo's Releases page.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed only to create the Release on tags
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso cpio xz-utils shellcheck fonts-dejavu-core debconf-utils
+          pip install --quiet cairocffi
+
+      - name: Lint scripts
+        run: |
+          shellcheck -s sh installer/*.sh tests/*.sh \
+            layer/files/etc/systemd/system-generators/travisos-mode \
+            layer/files/etc/grub.d/09_travisos layer/files/etc/profile.d/travisos.sh \
+            layer/files/usr/local/lib/travisos/* \
+            layer/files/usr/local/bin/travisos-status layer/files/usr/local/bin/travisos-help
+          shellcheck build.sh layer/install.sh layer/files/usr/local/bin/travisos-session
+
+      - name: Unit tests
+        run: |
+          sh tests/test-pick-disk.sh
+          sudo debconf-set-selections -c installer/preseed.cfg
+
+      - name: Build ISO
+        run: ./build.sh
+
+      - name: Keep the ISO with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: travisos-iso
+          path: |
+            dist/travisos.iso
+            dist/travisos.iso.sha256
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/travisos.iso dist/travisos.iso.sha256 \
+            --title "TravisOS $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md
