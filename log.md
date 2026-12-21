@@ -122,3 +122,6 @@ Format: date — scope (unit / integration / hardware) — result — notes
   then the saved default starts: FAIL. Same firmware behaviour as the
   installer: gfxterm doesn't draw on this Air. Fix: GRUB_TERMINAL_OUTPUT=console
   (theme no longer used). Status bar showed "offline": Wi-Fi to check.
+- installed boot menu, after GRUB_TERMINAL_OUTPUT=console + update-grub on the
+  Air: text menu with the three modes shows: PASS. Wi-Fi connected after
+  first boot (status bar shows the network name): PASS.
