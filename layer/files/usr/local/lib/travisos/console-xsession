@@ -1,0 +1,21 @@
+#!/bin/sh
+# TravisOS console mode: RetroArch full screen, driven by a controller,
+# on the TV when one is plugged in. Leave with the RetroArch menu's Quit,
+# or Ctrl+Alt+Q on the keyboard.
+
+xset s off -dpms
+xset s noblank
+unclutter -idle 1 -root &
+openbox --config-file /usr/local/share/travisos/openbox-rc.xml &
+/usr/local/lib/travisos/tv-output
+
+cfg="$HOME/.config/retroarch/retroarch.cfg"
+mkdir -p "$HOME/.config/retroarch/playlists"
+# First run only: start from the TravisOS settings. Changes made in the
+# RetroArch menu are saved to this file and kept from then on.
+[ -f "$cfg" ] || cp /usr/local/share/travisos/retroarch.cfg "$cfg"
+
+# Game folders + one menu entry per console that has games in it.
+/usr/local/bin/travisos-games-scan
+
+exec retroarch --fullscreen --config "$cfg"

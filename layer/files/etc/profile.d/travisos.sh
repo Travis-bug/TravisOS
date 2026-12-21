@@ -4,7 +4,7 @@
 if [ "$(tty 2>/dev/null)" = "/dev/tty1" ] && [ -z "${TRAVISOS_STARTED:-}" ]; then
 	_tos_mode="$(sed -n 's/.*travisos\.mode=\([a-z]*\).*/\1/p' /proc/cmdline)"
 	case "$_tos_mode" in
-		terminal|cloud)
+		terminal|cloud|console)
 			export TRAVISOS_STARTED=1
 			/usr/local/bin/travisos-session "$_tos_mode"
 			;;

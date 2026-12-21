@@ -9,9 +9,10 @@
     </application>
   </applications>
   <keyboard>
-    <!-- Ctrl+Alt+Q: leave cloud mode (closes the browser, back to the console) -->
+    <!-- Ctrl+Alt+Q: leave cloud or console mode (back to the text console) -->
     <keybind key="C-A-q">
       <action name="Execute"><command>pkill -x chromium</command></action>
+      <action name="Execute"><command>pkill -x retroarch</command></action>
     </keybind>
     <!-- Mac F1/F2: screen brightness -->
     <keybind key="XF86MonBrightnessUp">

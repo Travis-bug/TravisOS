@@ -10,7 +10,7 @@
 #   3. swap in the TravisOS boot menus + splash, repack with the same boot
 #      records (BIOS + EFI) so a Mac can start it from USB or SD.
 #
-# Needs: curl xorriso cpio gzip xz dpkg-deb python3(+cairocffi for art)
+# Needs: curl git xorriso cpio gzip xz dpkg-deb python3(+cairocffi for art)
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
@@ -49,6 +49,21 @@ mkdir -p "$OV/travisos/installer"
 cp installer/pick-disk.sh installer/late.sh "$OV/travisos/installer/"
 cp -a layer "$OV/travisos/layer"
 cp "$WORK"/fw/usr/lib/firmware/brcm/bcm43xx*.fw "$OV/usr/lib/firmware/brcm/"
+
+say "adding controller profiles (libretro/retroarch-joypad-autoconfig, MIT)"
+# Pinned to one commit so every build ships the same files.
+RJAC_COMMIT=7826f36ef38e900ad1d78d7eb7b330f212eb9507
+RJAC="$DL/joypad-autoconfig-$RJAC_COMMIT"
+if [ ! -d "$RJAC/udev" ]; then
+	rm -rf "$RJAC" && mkdir -p "$RJAC"
+	git -C "$RJAC" init -q
+	git -C "$RJAC" fetch -q --depth 1 https://github.com/libretro/retroarch-joypad-autoconfig "$RJAC_COMMIT"
+	git -C "$RJAC" checkout -q FETCH_HEAD
+fi
+AC="$OV/travisos/layer/files/usr/local/share/travisos/autoconfig"
+mkdir -p "$AC"
+cp "$RJAC"/udev/*.cfg "$AC/"
+cp "$RJAC/COPYING" "$AC/LICENSE"
 # NB: paths go under usr/lib, never lib/ — in the installer, /lib is a symlink
 # and a cpio "lib" directory entry would replace it and break the installer.
 find "$OV" -name '*.sh' -exec chmod 755 {} +

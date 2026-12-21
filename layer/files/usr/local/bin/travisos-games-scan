@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""travisos-games-scan — turn ~/Games/<console>/ folders into RetroArch menus.
+
+Drop game files into the matching folder, then start Console mode (or run
+this command); each console with games gets its own entry in the menu.
+"""
+import json
+import os
+from pathlib import Path
+
+HOME = Path.home()
+GAMES = HOME / "Games"
+PLAYLISTS = HOME / ".config/retroarch/playlists"
+CORES = Path("/usr/lib/x86_64-linux-gnu/libretro")
+
+# folder -> (RetroArch system name, emulator core, core name, file types)
+SYSTEMS = {
+    "NES": ("Nintendo - Nintendo Entertainment System", "nestopia_libretro.so", "Nestopia",
+            {".nes", ".fds", ".unf", ".zip"}),
+    "SNES": ("Nintendo - Super Nintendo Entertainment System", "snes9x_libretro.so", "Snes9x",
+             {".sfc", ".smc", ".zip"}),
+    "GameBoy": ("Nintendo - Game Boy Color", "gambatte_libretro.so", "Gambatte",
+                {".gb", ".gbc", ".zip"}),
+    "GBA": ("Nintendo - Game Boy Advance", "mgba_libretro.so", "mGBA", {".gba", ".zip"}),
+    "Genesis": ("Sega - Mega Drive - Genesis", "genesis_plus_gx_libretro.so", "Genesis Plus GX",
+                {".md", ".gen", ".smd", ".bin", ".sms", ".gg", ".zip"}),
+}
+
+README = """Put your games in the matching folder:
+
+  NES/      .nes            SNES/   .sfc .smc
+  GameBoy/  .gb .gbc        GBA/    .gba
+  Genesis/  .md .gen .bin  (also Master System .sms, Game Gear .gg)
+
+Then start "TravisOS - Console" from the boot menu.
+
+Only use copies of games you own, or free homebrew games.
+Saves, save states and screenshots are kept in saves/, states/, screenshots/.
+"""
+
+
+def main():
+    for d in list(SYSTEMS) + ["saves", "states", "screenshots", "bios"]:
+        (GAMES / d).mkdir(parents=True, exist_ok=True)
+    readme = GAMES / "README.txt"
+    if not readme.exists():
+        readme.write_text(README)
+    PLAYLISTS.mkdir(parents=True, exist_ok=True)
+
+    for folder, (system, core, core_name, exts) in SYSTEMS.items():
+        games = sorted(p for p in (GAMES / folder).rglob("*")
+                       if p.is_file() and p.suffix.lower() in exts)
+        playlist = PLAYLISTS / f"{system}.lpl"
+        if not games:
+            if playlist.exists():
+                playlist.unlink()
+            continue
+        items = [{
+            "path": str(g),
+            "label": g.stem,
+            "core_path": str(CORES / core),
+            "core_name": core_name,
+            "crc32": "DETECT",
+            "db_name": f"{system}.lpl",
+        } for g in games]
+        data = {
+            "version": "1.5",
+            "default_core_path": str(CORES / core),
+            "default_core_name": core_name,
+            "label_display_mode": 0,
+            "right_thumbnail_mode": 0,
+            "left_thumbnail_mode": 0,
+            "sort_mode": 0,
+            "items": items,
+        }
+        tmp = playlist.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2))
+        os.replace(tmp, playlist)
+        print(f"{folder}: {len(games)} game(s)")
+
+
+if __name__ == "__main__":
+    main()

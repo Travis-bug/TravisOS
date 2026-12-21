@@ -23,6 +23,11 @@ PKGS=(
 	xserver-xorg-core xserver-xorg-video-nouveau xserver-xorg-input-libinput
 	xinit openbox chromium chromium-sandbox unclutter x11-xserver-utils
 	pipewire-pulse wireplumber dbus-user-session fonts-dejavu-core fonts-liberation2
+	# console mode: RetroArch + emulators (NES, SNES, Game Boy/Color/Advance, Genesis)
+	retroarch retroarch-assets libretro-core-info libretro-nestopia libretro-snes9x
+	libretro-gambatte libretro-mgba libretro-genesisplusgx
+	# TV output: switch sound to HDMI/DisplayPort
+	pulseaudio-utils
 	# boot menu theme
 	grub-common
 )
