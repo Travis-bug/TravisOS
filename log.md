@@ -97,3 +97,15 @@ Format: date — scope (unit / integration / hardware) — result — notes
   (MCP89 HDA HDMI codec), xrandr output names on the Air, emulator speed on
   the Core 2 Duo. Apple lists the MacBookAir3,2 as sending audio over Mini
   DisplayPort with an adapter.
+
+## 2026-12-21 (real hardware, first attempt)
+- hardware — MacBookAir3,2, travisos.iso v0.1.0 written to the 1 GB SD card
+  (dd, 67502080 bytes; checksum matched the release). The Option-key picker
+  lists the SD card as "EFI Boot" (the Air can boot from its SD slot): PASS.
+  After selecting it: firmware APFS log lines, then a frozen cursor: FAIL.
+- Suspected causes (not yet confirmed on the Air): shim, or GRUB switching to
+  graphics mode on 2010 Apple firmware. Change for v0.1.1: BOOTX64.EFI is
+  Debian's grubx64.efi directly (no shim) and the installer menu is plain text.
+- integration (QEMU + OVMF, ISO as USB stick): v0.1.1 shows the text menu,
+  boots the installer and starts downloading components: PASS.
+  Real-hardware result for v0.1.1: pending.
