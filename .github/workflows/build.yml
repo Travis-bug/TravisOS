@@ -22,8 +22,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xorriso cpio xz-utils shellcheck fonts-dejavu-core debconf-utils
-          pip install --quiet cairocffi
+          sudo apt-get install -y -qq xorriso cpio xz-utils shellcheck fonts-dejavu-core debconf-utils python3-cairocffi
 
       - name: Lint scripts
         run: |
