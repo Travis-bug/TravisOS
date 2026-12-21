@@ -46,3 +46,19 @@ Format: date — scope (unit / integration / hardware) — result — notes
   1440x900 with logo, mode entries, countdown and key hints: PASS. Selected
   entry was only a colour change -> added select_*.png highlight bar; PASS.
 - QEMU display note: two VGA devices garble screendumps; use one `-device VGA,xres=1440,yres=900`.
+- integration (debootstrap trixie chroot, uid-1000 user, layer/install.sh run as
+  late_command would): exit 0, every package installed, no SKIPPED lines;
+  /etc/travisos/user, groups, zram/console-font config, mbpfan + zramswap +
+  fstrim.timer enabled, GRUB theme fonts generated, generator drop-in correct.
+  update-grub "not found" here only because the chroot has no boot loader
+  (the real install has grub-efi-amd64 from the installer).
+- integration (same chroot + Xvfb 1440x900, cloud-xsession as the user):
+  FAIL then PASS.
+  - BUG: Chromium exited with "No usable sandbox". Root cause: packages are
+    installed with --no-install-recommends, which skipped chromium-sandbox
+    (Debian's fallback when user namespaces aren't usable). Fix: add
+    chromium-sandbox to the layer's package list. Re-run: openbox, unclutter
+    and 9 Chromium processes up; launcher renders full screen in kiosk mode.
+  - BUG (UX): two tiles highlighted at once — keyboard focus on one, mouse
+    hover on another (pointer starts mid-screen). Fix: drop :hover styling,
+    mouseenter moves the single focus. Re-render: one selection. PASS.
