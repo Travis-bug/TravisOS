@@ -7,10 +7,11 @@
 #        /travisos/installer/*.sh           disk picker + end-of-install hook
 #        /travisos/layer/                   copied onto the new system
 #        /usr/lib/firmware/brcm/bcm43xx*    Wi-Fi firmware for the MacBook Air
-#   3. swap in the TravisOS boot menus + splash, repack with the same boot
+#   3. swap in the TravisOS boot menu, make GRUB the EFI loader (no shim)
+#      for old Mac firmware, and repack with the same boot
 #      records (BIOS + EFI) so a Mac can start it from USB or SD.
 #
-# Needs: curl git xorriso cpio gzip xz dpkg-deb python3(+cairocffi for art)
+# Needs: curl git xorriso cpio gzip xz dpkg-deb mtools python3(+cairocffi for art)
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$PWD"
@@ -76,15 +77,26 @@ chmod u+w "$WORK/iso/initrd.gz"
 cat "$WORK/overlay.cpio.gz" >> "$WORK/iso/initrd.gz"
 echo "TravisOS installer (Debian GNU/Linux 13 trixie, amd64 netboot) $(date -u +%Y%m%d)" > "$WORK/iso/info"
 
+say "making the EFI boot image start GRUB directly (no shim)"
+# Macs have no Secure Boot, and some 2010-era Mac firmware hangs in shim.
+# Debian's GRUB (grubx64.efi) becomes the default EFI loader BOOTX64.EFI.
+xorriso -osirrox on -indev "$DL/mini.iso" -extract /boot/grub/efi.img "$WORK/efi.img" >/dev/null 2>&1
+chmod u+w "$WORK/efi.img"
+mdel -i "$WORK/efi.img" ::/efi/boot/bootx64.efi
+mren -i "$WORK/efi.img" ::/efi/boot/grubx64.efi ::/efi/boot/bootx64.efi
+mtype -i "$WORK/efi.img" ::/efi/debian/grub.cfg > "$WORK/efi-grub.cfg"
+mcopy -i "$WORK/efi.img" "$WORK/efi-grub.cfg" ::/efi/boot/grub.cfg
+
 say "repacking travisos.iso (keeping BIOS + EFI boot records)"
 rm -f "$OUT/travisos.iso"
 xorriso -indev "$DL/mini.iso" -outdev "$OUT/travisos.iso" \
 	-boot_image any replay \
 	-volid TRAVISOS \
+	-map "$WORK/efi.img" /boot/grub/efi.img \
+	-append_partition 3 0x01 "$WORK/efi.img" \
 	-map "$WORK/iso/initrd.gz" /initrd.gz \
 	-map installer/grub.cfg /boot/grub/grub.cfg \
 	-map installer/txt.cfg /txt.cfg \
-	-map installer/splash.png /splash.png \
 	-map "$WORK/iso/info" /.disk/info \
 	-commit_eject none >/dev/null 2>&1
 (cd "$OUT" && sha256sum travisos.iso > travisos.iso.sha256)
