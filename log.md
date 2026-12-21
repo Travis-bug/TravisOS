@@ -62,3 +62,13 @@ Format: date — scope (unit / integration / hardware) — result — notes
   - BUG (UX): two tiles highlighted at once — keyboard focus on one, mouse
     hover on another (pointer starts mid-screen). Fix: drop :hover styling,
     mouseenter moves the single focus. Re-render: one selection. PASS.
+- integration (QEMU full install, continued): base system, kernel, apt, tasksel
+  and GRUB completed unattended after the user + disk-confirm answers. At
+  "Running preseed" the installer shell showed: /target/opt/travisos copied by
+  late.sh, /target/etc/travisos/layout = erase, EFI fallback
+  /boot/efi/EFI/BOOT/BOOTX64.EFI present (what a Mac boots), and install.sh
+  running in-target, downloading the layer packages: PASS so far. The VM's
+  60-minute run limit (software CPU emulation, no KVM) ends before the layer
+  finishes; the layer itself is covered by the chroot test above.
+- Still untested until real hardware: SD boot on the Air, brcmsmac Wi-Fi in the
+  installer, nouveau on the 320M, first boot into Terminal/Cloud mode.
