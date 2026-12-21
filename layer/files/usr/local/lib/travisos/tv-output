@@ -1,0 +1,30 @@
+#!/bin/sh
+# TravisOS: if a TV/monitor is plugged into the Mini DisplayPort, show the
+# picture only there (so the lid can be closed) and send the sound there too.
+# Run inside an X session (cloud and console modes). Safe to run with no TV.
+
+# --- picture -----------------------------------------------------------
+internal="$(xrandr --query | awk '/ connected/ && $1 ~ /^(LVDS|eDP)/ {print $1; exit}')"
+external="$(xrandr --query | awk '/ connected/ && $1 !~ /^(LVDS|eDP)/ {print $1; exit}')"
+[ -n "$external" ] || exit 0
+if [ -n "$internal" ]; then
+	xrandr --output "$external" --auto --primary --output "$internal" --off
+else
+	xrandr --output "$external" --auto --primary
+fi
+
+# --- sound (HDMI/DisplayPort audio through the adapter) ----------------
+# The sound server starts with the login; give it a few seconds.
+i=0
+while ! pactl info >/dev/null 2>&1 && [ $i -lt 10 ]; do sleep 1; i=$((i + 1)); done
+# Turn on the HDMI/DP profile of whichever sound card has one...
+pactl list cards short 2>/dev/null | while read -r _ card _; do
+	for profile in output:hdmi-stereo output:hdmi-stereo-extra1 output:hdmi-stereo-extra2; do
+		pactl set-card-profile "$card" "$profile" 2>/dev/null && break
+	done
+done
+sleep 1
+# ...and make that output the default.
+sink="$(pactl list sinks short 2>/dev/null | awk 'tolower($2) ~ /hdmi|displayport/ {print $2; exit}')"
+[ -n "$sink" ] && pactl set-default-sink "$sink"
+exit 0
