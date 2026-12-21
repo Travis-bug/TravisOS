@@ -1,0 +1,12 @@
+#!/bin/sh
+# One-line status for the tmux bar: battery, RAM in use, Wi-Fi network.
+bat=""
+for b in /sys/class/power_supply/BAT*; do
+	[ -r "$b/capacity" ] || continue
+	bat="bat $(cat "$b/capacity")%"
+	[ "$(cat "$b/status" 2>/dev/null)" = "Charging" ] && bat="$bat+"
+	break
+done
+ram="$(awk '/MemTotal/{t=$2} /MemAvailable/{a=$2} END{printf "ram %d/%dM", (t-a)/1024, t/1024}' /proc/meminfo)"
+wifi="$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | sed -n 's/^yes://p' | head -n1)"
+printf '%s  %s  %s' "${bat:-ac}" "$ram" "${wifi:-offline}"

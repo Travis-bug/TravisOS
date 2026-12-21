@@ -1,0 +1,16 @@
+#!/bin/sh
+# shellcheck disable=SC1091
+# travisos-status — quick health check of the Mac.
+row() { printf '  %-10s %s\n' "$1" "$2"; }
+row "system" "$(. /etc/os-release && echo "TravisOS on $PRETTY_NAME"), kernel $(uname -r)"
+row "status" "$(/usr/local/lib/travisos/tmux-status)"
+row "swap" "$(awk 'NR>1{printf "%s %dM  ", $1, $3/1024}' /proc/swaps)"
+for b in /sys/class/power_supply/BAT*; do
+	[ -r "$b/energy_full" ] || [ -r "$b/charge_full" ] || continue
+	if [ -r "$b/charge_full" ]; then f=$(cat "$b/charge_full"); d=$(cat "$b/charge_full_design")
+	else f=$(cat "$b/energy_full"); d=$(cat "$b/energy_full_design"); fi
+	[ "$d" -gt 0 ] && row "battery" "health $((f * 100 / d))% of new, $(cat "$b/cycle_count" 2>/dev/null || echo '?') cycles"
+	break
+done
+t="$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)"
+[ -n "$t" ] && row "cpu temp" "$((t / 1000))°C"

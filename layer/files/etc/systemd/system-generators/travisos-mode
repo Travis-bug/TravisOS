@@ -1,0 +1,24 @@
+#!/bin/sh
+# TravisOS mode generator. systemd runs this very early in boot.
+# If the kernel was started with travisos.mode=terminal|cloud, it logs the
+# main user in automatically on tty1; /etc/profile.d/travisos.sh then starts
+# that mode. Any other boot (no flag) shows the normal login prompt.
+# Optional test hooks: TRAVISOS_CMDLINE, TRAVISOS_USERFILE.
+
+normal_dir="$1"
+cmdline="${TRAVISOS_CMDLINE:-/proc/cmdline}"
+userfile="${TRAVISOS_USERFILE:-/etc/travisos/user}"
+
+mode="$(sed -n 's/.*travisos\.mode=\([a-z]*\).*/\1/p' "$cmdline")"
+case "$mode" in terminal|cloud) ;; *) exit 0 ;; esac
+
+user="$(cat "$userfile" 2>/dev/null)"
+# usernames from the Debian installer are lowercase letters, digits, - and _
+case "$user" in ''|*[!a-z0-9_-]*) exit 0 ;; esac
+
+mkdir -p "$normal_dir/getty@tty1.service.d"
+{
+	echo '[Service]'
+	echo 'ExecStart='
+	printf '%s\n' "ExecStart=-/sbin/agetty -o '-p -f -- \\\\u' --noclear --autologin $user %I \$TERM"
+} > "$normal_dir/getty@tty1.service.d/travisos-autologin.conf"

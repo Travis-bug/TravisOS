@@ -1,0 +1,19 @@
+#!/bin/sh
+cat <<'EOF'
+
+  TravisOS commands
+  -----------------
+  travisos-status            battery, RAM, Wi-Fi, temperature
+  travisos-session terminal  start terminal mode (tmux)
+  travisos-session cloud     start cloud gaming mode (needs Wi-Fi)
+  nmtui                      connect to / change Wi-Fi networks
+  sudo bash /opt/travisos/install.sh   re-apply the TravisOS setup
+
+  Keys
+  ----
+  Cloud mode:  Ctrl+Alt+Q quit · Alt+Left back · F1/F2 brightness · F10-F12 sound
+  tmux:        Ctrl-b c new window · Ctrl-b n next · Ctrl-b d detach
+  Boot menu:   pick a mode; it is remembered for next time.
+               Hold Option (⌥) at power-on to pick macOS or the SD card.
+
+EOF

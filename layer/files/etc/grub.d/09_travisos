@@ -1,0 +1,27 @@
+#!/bin/sh
+# TravisOS mode entries for the GRUB boot menu (runs during update-grub).
+# Each entry boots the same system with travisos.mode=<mode>; the systemd
+# generator /etc/systemd/system-generators/travisos-mode reads that flag.
+set -e
+
+UUID="${GRUB_DEVICE_UUID:?root filesystem UUID unknown}"
+ARGS="${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}"
+
+entry() { # entry <mode> <title> <hotkey>
+	cat <<EOF
+menuentry '$2' --class travisos --hotkey=$3 {
+	savedefault
+	insmod all_video
+	insmod gzio
+	insmod part_gpt
+	insmod ext2
+	search --no-floppy --fs-uuid --set=root $UUID
+	echo 'Starting TravisOS ($1 mode)...'
+	linux /vmlinuz root=UUID=$UUID ro $ARGS travisos.mode=$1
+	initrd /initrd.img
+}
+EOF
+}
+
+entry terminal "TravisOS  -  Terminal" t
+entry cloud    "TravisOS  -  Cloud gaming" g

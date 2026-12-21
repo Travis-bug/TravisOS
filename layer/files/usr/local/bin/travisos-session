@@ -1,0 +1,31 @@
+#!/bin/bash
+# travisos-session <terminal|cloud> — start a TravisOS mode in this console.
+set -u
+SHARE=/usr/local/share/travisos
+
+case "${1:-}" in
+	terminal)
+		clear
+		cat "$SHARE/banner"
+		/usr/local/bin/travisos-status
+		echo
+		echo "  tmux is starting. Ctrl-b d = detach,  travisos-help = commands"
+		sleep 2
+		exec tmux -f "$SHARE/tmux.conf" new-session -A -s main
+		;;
+	cloud)
+		if ! nmcli -t -f STATE general 2>/dev/null | grep -q '^connected'; then
+			echo "Not online yet. Connect first with:  nmtui"
+			echo "Then start cloud mode again with:   travisos-session cloud"
+			exit 1
+		fi
+		# X on this same console; when the browser closes you're back here.
+		# Rootless Xorg: started from the logged-in console, on that same VT.
+		exec startx /usr/local/lib/travisos/cloud-xsession -- /usr/bin/Xorg :0 \
+			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
+		;;
+	*)
+		echo "usage: travisos-session terminal|cloud" >&2
+		exit 2
+		;;
+esac

@@ -1,0 +1,21 @@
+#!/bin/sh
+# TravisOS cloud mode: a bare X session with one full-screen browser.
+# Openbox is only here for the Mac media keys and the exit shortcut
+# (Ctrl+Alt+Q), see /usr/local/share/travisos/openbox-rc.xml.
+
+xset s off -dpms
+xset s noblank
+unclutter -idle 3 -root &
+openbox --config-file /usr/local/share/travisos/openbox-rc.xml &
+
+# Chromium tuned for 2 GB of RAM: few renderer processes, small cache.
+exec chromium \
+	--kiosk \
+	--no-first-run \
+	--noerrdialogs \
+	--disable-session-crashed-bubble \
+	--disable-features=Translate,MediaRouter \
+	--renderer-process-limit=2 \
+	--disk-cache-size=104857600 \
+	--autoplay-policy=no-user-gesture-required \
+	"file:///usr/local/share/travisos/cloud/index.html"

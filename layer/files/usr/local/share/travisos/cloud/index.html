@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TravisOS Cloud</title>
+<style>
+  :root { --bg:#0d1117; --card:#161b22; --line:#30363d; --text:#e6edf3; --dim:#8b949e; --accent:#58a6ff; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font-family:"DejaVu Sans","Liberation Sans",sans-serif; }
+  main { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px; }
+  h1 { margin:0; font-size:54px; letter-spacing:1px; }
+  h1 span { color:var(--accent); }
+  .sub { color:var(--dim); margin-top:8px; font-size:18px; text-align:center; }
+  .grid { display:flex; gap:24px; }
+  a.tile { width:260px; padding:28px 24px; border:2px solid var(--line); border-radius:14px;
+    background:var(--card); color:var(--text); text-decoration:none; outline:none; }
+  a.tile:focus, a.tile:hover { border-color:var(--accent); transform:translateY(-3px); }
+  .name { font-size:24px; font-weight:bold; }
+  .what { color:var(--dim); font-size:15px; margin-top:10px; line-height:1.4; }
+  footer { color:var(--dim); font-size:15px; text-align:center; line-height:1.7; }
+  kbd { border:1px solid var(--line); border-radius:4px; padding:1px 6px; color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Travis<span>OS</span> Cloud</h1>
+    <div class="sub">The game runs in a data centre. This Mac just shows it.</div>
+  </div>
+  <div class="grid">
+    <a class="tile" href="https://www.xbox.com/play">
+      <div class="name">Xbox Cloud Gaming</div>
+      <div class="what">Game Pass Ultimate library, including Call of Duty.</div>
+    </a>
+    <a class="tile" href="https://play.geforcenow.com">
+      <div class="name">GeForce NOW</div>
+      <div class="what">Play games you own on Steam and other stores.</div>
+    </a>
+    <a class="tile" href="https://fast.com">
+      <div class="name">Speed test</div>
+      <div class="what">Check the Wi-Fi first: about 15 Mbps+ for smooth 720p.</div>
+    </a>
+  </div>
+  <footer>
+    Arrows / Tab or a controller to choose · <kbd>Enter</kbd> / <kbd>A</kbd> to open<br>
+    <kbd>Alt</kbd>+<kbd>←</kbd> back to this page · <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Q</kbd> leave cloud mode
+  </footer>
+</main>
+<script>
+  // Keyboard and controller (Gamepad API) navigation between the tiles.
+  const tiles = [...document.querySelectorAll('a.tile')];
+  let i = 0; tiles[0].focus();
+  const move = d => { i = (i + d + tiles.length) % tiles.length; tiles[i].focus(); };
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') move(1);
+    if (e.key === 'ArrowLeft') move(-1);
+  });
+  let last = 0;
+  (function poll(t) {
+    const pad = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
+    if (pad && t - last > 220) {
+      const x = pad.axes[0] || 0, b = pad.buttons;
+      if (x > 0.5 || (b[15] && b[15].pressed)) { move(1); last = t; }
+      else if (x < -0.5 || (b[14] && b[14].pressed)) { move(-1); last = t; }
+      else if (b[0] && b[0].pressed) { tiles[i].click(); last = t; }
+    }
+    requestAnimationFrame(poll);
+  })(0);
+</script>
+</body>
+</html>
