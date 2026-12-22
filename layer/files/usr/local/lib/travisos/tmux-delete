@@ -1,0 +1,47 @@
+#!/bin/sh
+# Delete the highlighted part of the command being typed:
+#   tmux-delete <socket> <pane> <start x> <start y> <end x> <end y>
+# Called by tmux.conf for Delete and Command+X. The y values count from the top
+# of the history. It moves the typing cursor to the end of the highlight, then
+# presses Backspace; the shell ignores extra ones, so the prompt is safe.
+# Old output can't be edited: then it only removes the highlight.
+sock="$1"; pane="$2"
+t() { tmux -S "$sock" "$@"; }
+q() { t display-message -p -t "$pane" "$1"; }
+
+hist="$(q '#{history_size}')"
+sx="$3"; sy=$(($4 - hist)); ex="$5"; ey=$(($6 - hist))
+if [ "$sy" -gt "$ey" ] || { [ "$sy" -eq "$ey" ] && [ "$sx" -gt "$ex" ]; }; then
+	n="$sx"; sx="$ex"; ex="$n"; n="$sy"; sy="$ey"; ey="$n"
+fi
+t send-keys -t "$pane" -X cancel
+
+no() { t display-message -d 2000 " Only the command you're typing can be deleted, not old output."; exit 0; }
+case "$(q '#{alternate_on}#{mouse_any_flag} #{pane_current_command}')" in
+	"00 bash"|"00 sh"|"00 dash"|"00 zsh"|"00 python3") ;;
+	*) no ;;
+esac
+cx="$(q '#{cursor_x}')"; cy="$(q '#{cursor_y}')"; w="$(q '#{pane_width}')"
+[ "$sy" -ge 0 ] || no
+
+# Every row from the highlight to the cursor must be one wrapped command.
+top="$sy"; bottom="$ey"
+[ "$cy" -lt "$top" ] && top="$cy"
+[ "$cy" -gt "$bottom" ] && bottom="$cy"
+len="$(t capture-pane -p -N -t "$pane" -S "$top" -E "$bottom" | awk -v w="$w" -v want="$((ey - top + 1))" -v last="$((bottom - top + 1))" '
+	NR < last && length($0) < w { bad = 1 }
+	NR == want { sub(/ +$/, ""); n = length($0) }
+	END { if (!bad) print n }')"
+[ -n "$len" ] || no
+# spaces typed just before the cursor count as text
+[ "$ey" -eq "$cy" ] && [ "$cx" -gt "$len" ] && len="$cx"
+ex=$((ex + 1))
+[ "$ex" -gt "$len" ] && ex="$len"
+
+count=$(((ey - sy) * w + ex - sx))
+[ "$count" -gt 0 ] || exit 0
+move=$(((ey - cy) * w + ex - cx))
+if [ "$move" -gt 0 ]; then t send-keys -t "$pane" -N "$move" Right
+elif [ "$move" -lt 0 ]; then t send-keys -t "$pane" -N "$((-move))" Left; fi
+t send-keys -t "$pane" -N "$count" BSpace
+exit 0

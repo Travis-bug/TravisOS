@@ -1,5 +1,6 @@
 ! TravisOS terminal window: colours, text size, copy and paste keys.
-! Mod4 is the Mac's Command key: Command+V pastes. Other Command keys do
+! Mod4 is the Mac's Command key: Command+V pastes, Command+X cuts
+! (tmux.conf handles both). Other Command keys do
 ! nothing instead of typing a letter (Command+C: letting go already copied).
 *faceName: DejaVu Sans Mono
 *faceSize: 13
@@ -17,5 +18,6 @@
 *VT100*translations: #override \n\
   Ctrl Shift <Key>V: insert-selection(CLIPBOARD) \n\
   Ctrl Shift <Key>C: copy-selection(CLIPBOARD) \n\
-  Mod4 <Key>V: insert-selection(CLIPBOARD) \n\
+  Mod4 <Key>V: string(0x1b) string("[7770~") \n\
+  Mod4 <Key>X: string(0x1b) string("[7771~") \n\
   Mod4 <Key>: ignore()
