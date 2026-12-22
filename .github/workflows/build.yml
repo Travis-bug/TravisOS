@@ -36,6 +36,7 @@ jobs:
       - name: Unit tests
         run: |
           sh tests/test-pick-disk.sh
+          sh tests/test-status.sh
           sudo debconf-set-selections -c installer/preseed.cfg
 
       - name: Build ISO
