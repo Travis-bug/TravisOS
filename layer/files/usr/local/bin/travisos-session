@@ -3,6 +3,34 @@
 set -u
 SHARE=/usr/local/share/travisos
 
+if [ "$(id -u)" = 0 ]; then
+	echo "Run it without sudo: travisos-session ${1:-<mode>}" >&2
+	exit 1
+fi
+
+# When a graphical mode closes, systemd-logind gives /dev/tty1 back to root, and
+# a tmux window isn't part of the console login at all. Either way X is refused
+# ("Cannot open virtual console 1"). So a mode typed by hand goes through a
+# fresh autologin: note the mode, end the console login, and profile.d starts
+# it. This also works over SSH. profile.d sets TRAVISOS_FRESH on that login.
+switch_mode() {
+	if ! systemctl show -p ExecStart getty@tty1.service 2>/dev/null | grep -q autologin; then
+		echo "This start-up has no automatic login. Restart (sudo reboot) and pick the mode in the menu." >&2
+		exit 1
+	fi
+	echo "$1" > "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/travisos-next" || exit 1
+	echo "Switching to $1 mode..."
+	s="$(loginctl show-seat seat0 -p ActiveSession --value 2>/dev/null)"
+	if [ -z "$s" ] || ! loginctl terminate-session "$s"; then
+		rm -f "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/travisos-next"
+		echo "Couldn't switch. Restart (sudo reboot) and pick the mode in the menu." >&2
+		exit 1
+	fi
+	exit 0
+}
+fresh="${TRAVISOS_FRESH:-}"
+unset TRAVISOS_FRESH
+
 case "${1:-}" in
 	terminal)
 		# The welcome screen runs inside tmux so it stays visible; then a shell.
@@ -20,12 +48,14 @@ case "${1:-}" in
 			echo "Then start cloud mode again with:   travisos-session cloud"
 			exit 1
 		fi
+		[ -n "$fresh" ] || switch_mode cloud
 		# X on this same console; when the browser closes you're back here.
 		# Rootless Xorg: started from the logged-in console, on that same VT.
 		exec startx /usr/local/lib/travisos/cloud-xsession -- /usr/bin/Xorg :0 \
 			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
 		;;
 	console)
+		[ -n "$fresh" ] || switch_mode console
 		# Games run locally, no internet needed. Same rootless X setup as cloud.
 		exec startx /usr/local/lib/travisos/console-xsession -- /usr/bin/Xorg :0 \
 			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
