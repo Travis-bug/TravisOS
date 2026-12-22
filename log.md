@@ -14,6 +14,8 @@ Format: date — scope (unit / integration / hardware) — result — notes
   broadcom-sta-dkms is NOT available as a firmware package, so it is not used.
 
 ## Open items
+- [hardware] startup crash on the Air after the fast clock change — change taken
+  out; cause not proven yet.
 - [hardware] nouveau VRAM_LIMIT messages, and GPU temperature while streaming.
 - [hardware] TV picture and sound, controllers, emulator speed — untested.
 - [hardware] "Keep macOS" layout relies on partman reusing Apple's existing EFI
@@ -246,3 +248,9 @@ Format: date — scope (unit / integration / hardware) — result — notes
   tried on the Air yet.
 - Xbox's settings on the website have no resolution choice (checked by Travis).
   The stream used 4-6 Mbps, which fits Xbox's own figure for 720p.
+- hardware, 16:39 — kernel crash 37 s into starting the Air, right after the
+  update with the fast clock options: FAIL. "__list_add_valid_or_report" (damaged
+  kernel list) while nouveau was still loading, then stalled tasks. The options
+  are the main suspect because they were the newest change, but this is not
+  proven. They are removed from the boot menu. Also seen: "efi_pstore writing
+  error (-28)", so the crash report was not saved in the Mac's firmware memory.

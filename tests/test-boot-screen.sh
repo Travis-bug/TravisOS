@@ -8,8 +8,8 @@ GRUB_DEVICE_UUID=abc GRUB_CMDLINE_LINUX_DEFAULT=quiet sh "$ROOT/layer/files/etc/
 line() { grep "travisos.mode=$1" "$T/cfg" | sed 's/^[[:space:]]*//'; }
 base="linux /vmlinuz root=UUID=abc ro  quiet travisos.mode="
 ok "terminal keeps deep sleep" "$(line terminal)" "${base}terminal"
-ok "cloud: fast clock" "$(line cloud)" "${base}cloud intel_idle.max_cstate=1 processor.max_cstate=1"
-ok "console: fast clock" "$(line console)" "${base}console intel_idle.max_cstate=1 processor.max_cstate=1"
+ok "cloud starts with no extra kernel options" "$(line cloud)" "${base}cloud"
+ok "console starts with no extra kernel options" "$(line console)" "${base}console"
 if command -v grub-script-check >/dev/null; then grub-script-check "$T/cfg"; ok "boot menu syntax" "$?" 0; fi
 mkdir "$T/bin"; cat > "$T/bin/xrandr" <<EOX
 #!/bin/sh
