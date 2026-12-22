@@ -1,0 +1,12 @@
+#!/bin/sh
+# Copy the highlighted text: tmux-copy <socket>, with the text on standard input.
+# Called by tmux.conf when the mouse button is let go. Removes spaces and line
+# breaks from the end, so a drag into the empty area doesn't copy an invisible
+# line break. A drag over empty space only is ignored: the last copy is kept.
+text="$(cat)"
+text="${text%"${text##*[![:space:]]}"}"
+[ -n "$text" ] || exit 0
+printf '%s' "$text" | tmux -S "$1" load-buffer -
+# also the screen's own clipboard, when there is one
+[ -n "${DISPLAY:-}" ] && printf '%s' "$text" | xclip -selection clipboard -in >/dev/null 2>&1
+exit 0
