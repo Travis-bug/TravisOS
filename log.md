@@ -14,10 +14,12 @@ Format: date — scope (unit / integration / hardware) — result — notes
   broadcom-sta-dkms is NOT available as a firmware package, so it is not used.
 
 ## Open items
-- [hardware] brcmsmac on the real BCM43224 — untested until first boot on the Air.
+- [hardware] system folders on the Air still owned by travis-bug — run
+  travisos-updateSYS again, then verify.
+- [hardware] nouveau VRAM_LIMIT messages, and GPU temperature while streaming.
+- [hardware] TV picture and sound, controllers, emulator speed — untested.
 - [hardware] "Keep macOS" layout relies on partman reusing Apple's existing EFI
   partition — untested.
-- [hardware] SD-card boot from the Air's internal reader — untested.
 - [hardware] Cloud gaming in Chromium at 720p on Core 2 Duo + nouveau — untested.
 
 ## 2026-12-21
