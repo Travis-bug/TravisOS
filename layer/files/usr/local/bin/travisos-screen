@@ -1,0 +1,20 @@
+#!/bin/sh
+# travisos-screen 720|full — picture size sent to the screen or TV right now.
+# 720p means fewer dots to draw for each frame of a game stream, so it is
+# lighter on this Mac, but softer. It lasts until the mode is closed.
+case "${1:-}" in 720|full) ;; *) echo "usage: travisos-screen 720|full" >&2; exit 2 ;; esac
+export DISPLAY="${DISPLAY:-:0}" XAUTHORITY="${XAUTHORITY:-$HOME/.Xauthority}"
+info="$(xrandr --query 2>/dev/null)" || { echo "No graphical screen is running." >&2; exit 1; }
+# the output that is showing a picture now (it has a size like 1440x900+0+0)
+out="$(echo "$info" | awk '/ connected/ && /[0-9]+x[0-9]+\+/ {print $1; exit}')"
+[ -n "$out" ] || { echo "No screen found." >&2; exit 1; }
+if [ "$1" = full ]; then
+	xrandr --output "$out" --auto
+elif echo "$info" | awk -v o="$out" '$1 == o {f = 1; next} /^[^ ]/ {f = 0} f && $1 == "1280x720" {ok = 1} END {exit !ok}'; then
+	# built-in screens: stretch to fill, keep the shape (TVs ignore this)
+	xrandr --output "$out" --set "scaling mode" "Full aspect" 2>/dev/null
+	xrandr --output "$out" --mode 1280x720
+else
+	echo "This screen has no 1280x720 size." >&2; exit 1
+fi
+xrandr --query | grep "^$out "
