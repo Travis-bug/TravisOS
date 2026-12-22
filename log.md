@@ -262,3 +262,14 @@ Format: date — scope (unit / integration / hardware) — result — notes
   CPU, against 42 at 97% earlier. A steady stretch from 17:43 held about 60 with
   almost no freezes, but at only 2 Mbps, so it may have been a quiet scene or the
   lobby. The two sessions are not directly comparable.
+
+## 2026-12-22 (decoding video on the graphics chip)
+- experiment/gpu-video, 17:52 — GeForce 320M decoder with nouveau, Mesa 25.0.7
+  and firmware extracted on the Air: FAIL. It offers H.264, but a 10 s 720p60
+  clip took 51.4 s (45 s of it in the kernel), against 4.7 s on the processor.
+  The Air crashed during the next step, the picture check, and restarted fine.
+- Decision: not used, and not tried in Chromium. Undo: gpu-video off (pending).
+- Useful side result: the processor decoded that clip with 3.8 s of work for 10 s
+  of video, about a fifth of its total power. The clip is simpler than a game,
+  but it suggests much of the load while streaming is the browser around the
+  video, not only the decoding. That corrects the earlier "mostly unpacking video".
