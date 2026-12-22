@@ -166,3 +166,18 @@ Format: date — scope (unit / integration / hardware) — result — notes
   repairs folders already changed. Test reproduces the damage: PASS (5/5).
   Repair on the Air with travisos-updateSYS: all folders root:root 755, no
   files outside /home owned by travis-bug: PASS.
+
+## 2026-12-22 (a mode could not be started twice)
+- hardware — travisos-session cloud, typed in Terminal mode, stopped with
+  "unable to connect to X server": FAIL. Xorg log: "Cannot open virtual
+  console 1 (Permission denied)". First misread as an Xbox server problem; the
+  network tests from the Air to Xbox were fine.
+- Cause: closing a graphical mode leaves /dev/tty1 owned by root, and a tmux
+  window does not belong to the console login ("PID does not belong to any
+  known session"). Either one stops X. Running it with sudo fails too, because
+  Chromium refuses to run as root.
+- Fix: a mode typed by hand now ends the console login and starts from the
+  fresh autologin. sudo is refused with a message. tests/test-session.sh: PASS
+  (6/6). Ending the login by hand over SSH on the Air: tty1 back to the user,
+  Xorg and Chromium running: PASS. New command itself on the Air: pending
+  (needs travisos-updateSYS).
