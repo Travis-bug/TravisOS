@@ -26,7 +26,7 @@ jobs:
 
       - name: Lint scripts
         run: |
-          shellcheck -s sh installer/*.sh tests/*.sh \
+          shellcheck -s sh installer/*.sh tests/*.sh layer/copy-files.sh \
             layer/files/etc/systemd/system-generators/travisos-mode \
             layer/files/etc/grub.d/09_travisos layer/files/etc/profile.d/travisos.sh \
             layer/files/usr/local/lib/travisos/* \
@@ -37,6 +37,7 @@ jobs:
         run: |
           sh tests/test-pick-disk.sh
           sh tests/test-status.sh
+          sudo sh tests/test-copy-files.sh
           sudo debconf-set-selections -c installer/preseed.cfg
 
       - name: Build ISO
