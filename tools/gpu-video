@@ -1,0 +1,75 @@
+#!/bin/bash
+# Experiment: let the GeForce 320M decode H.264 video instead of the processor.
+#   sudo bash gpu-video on     copy the decoder firmware, install the VA-API driver
+#   sudo bash gpu-video off    undo everything this script did
+#   bash gpu-video test        compare processor and graphics chip (no sudo)
+# The firmware comes from NVIDIA's own driver file, unpacked on this Mac.
+# It is not part of TravisOS and must not be uploaded anywhere.
+set -u
+DIR="$(cd "$(dirname "$0")" && pwd)"
+FW=/lib/firmware/nouveau
+STATE=/var/lib/travisos/gpu-video
+FILES="nvaf_fuc084 nvaf_fuc085 nvaf_fuc086 vuc-h264-0"
+PKGS="mesa-va-drivers vainfo ffmpeg"
+need_root() { [ "$(id -u)" = 0 ] || { echo "Run it with sudo: sudo bash $0 $1"; exit 1; }; }
+
+case "${1:-}" in
+on)
+	need_root on
+	for f in $FILES; do [ -s "$DIR/fw/$f" ] || { echo "Missing: $DIR/fw/$f. Nothing was changed."; exit 1; }; done
+	(cd "$DIR/fw" && sha256sum -c --quiet SHA256SUMS) || { echo "The firmware files changed. Nothing was installed."; exit 1; }
+	mkdir -p "$STATE" "$FW"
+	[ -f "$STATE/packages-before" ] || dpkg-query -W -f '${Package}\n' | sort -u > "$STATE/packages-before"
+	apt-get update -q >/dev/null
+	# shellcheck disable=SC2086
+	DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $PKGS || { echo "Installing failed. Undo with: sudo bash $0 off"; exit 1; }
+	for f in $FILES; do
+		# never replace a file that was already there
+		[ -e "$FW/$f" ] && ! grep -qx "$f" "$STATE/files" 2>/dev/null && { echo "$FW/$f already exists, leaving it"; continue; }
+		install -o root -g root -m 644 "$DIR/fw/$f" "$FW/$f" && echo "$f" >> "$STATE/files"
+	done
+	echo
+	echo "Ready. Restart with: sudo reboot"
+	;;
+off)
+	need_root off
+	if [ -f "$STATE/files" ]; then
+		sort -u "$STATE/files" | while read -r f; do
+			case "$f" in nvaf_fuc08[456]|vuc-h264-0) unlink "$FW/$f" 2>/dev/null ;; esac
+		done
+		: > "$STATE/files"
+	fi
+	if [ -f "$STATE/packages-before" ]; then
+		new="$(dpkg-query -W -f '${Package}\n' | sort -u | comm -13 "$STATE/packages-before" - | grep -xE 'mesa-va-drivers|vainfo|ffmpeg')"
+		# shellcheck disable=SC2086
+		[ -z "$new" ] || apt-get purge -y -q --autoremove $new
+	fi
+	echo; echo "Undone. Restart with: sudo reboot"
+	;;
+test)
+	cd "$DIR" || exit 1
+	export LIBVA_DRIVER_NAME=nouveau
+	dev=/dev/dri/renderD128
+	echo "== what the chip offers"
+	vainfo --display drm --device "$dev" 2>&1 | grep -E "Driver version|H264|error|failed" | head
+	clip=clip.mp4
+	if [ ! -s "$clip" ]; then
+		echo "== making a 10 second 1280x720, 60 fps test clip"
+		ffmpeg -v error -y -f lavfi -i "testsrc2=s=1280x720:r=60:d=10,noise=alls=8:allf=t" -c:v libx264 -preset veryfast \
+			-profile:v main -b:v 6M -maxrate 6M -bufsize 6M -bf 0 -pix_fmt yuv420p "$clip" || exit 1
+	fi
+	run() { # run <name> <ffmpeg input options>: time and processor use
+		local name="$1"; shift
+		TIMEFORMAT="$name: %R s to decode 10 s of video, processor time %U + %S s"
+		time timeout 120 ffmpeg -v error "$@" -i "$clip" -an -f null - 2>"err-$name.txt"
+		[ -s "err-$name.txt" ] && head -n 3 "err-$name.txt"
+	}
+	echo "== speed (less is better)"
+	run processor -threads 2
+	run graphics -hwaccel vaapi -hwaccel_device "$dev" -hwaccel_output_format vaapi
+	echo "== is the picture right? (over 60 dB, or inf, is as good as identical)"
+	timeout 180 ffmpeg -v info -t 3 -i "$clip" -hwaccel vaapi -hwaccel_device "$dev" -hwaccel_output_format vaapi -t 3 -i "$clip" \
+		-filter_complex "[1:v]hwdownload,format=nv12,format=yuv420p[g];[0:v][g]psnr" -an -f null - 2>&1 | grep -E "PSNR|rror" | tail -n 3
+	;;
+*) echo "usage: gpu-video on|off|test"; exit 2 ;;
+esac
