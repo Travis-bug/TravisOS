@@ -24,6 +24,12 @@ run cloud TRAVISOS_FRESH=1; ok "fresh login starts cloud" "$calls|$next" "startx
 run console TRAVISOS_FRESH=1; ok "fresh login starts console" "$calls|$next" "startx /usr/local/lib/travisos/console-xsession|"
 run cloud A=1; ok "typed cloud goes through a new login" "$calls|$next" "loginctl terminate-session 7|cloud"
 run console TMUX=x; ok "typed console inside tmux too" "$calls|$next" "loginctl terminate-session 7|console"
+run terminal A=1; ok "typed terminal goes through a new login" "$calls|$next" "loginctl terminate-session 7|terminal"
+stub tmux "echo tmux >> '$T/calls'"
+run terminal TRAVISOS_FRESH=1; ok "terminal falls back to the text screen" "$calls" "startx /usr/local/lib/travisos/terminal-xsession
+tmux"
+stub startx "echo \"startx \$1\" >> '$T/calls'; echo \"\$TRAVISOS_X_ID\" > '$T/run/travisos-x-ok'"
+run terminal TRAVISOS_FRESH=1; ok "terminal window: nothing more after it closes" "$calls" "startx /usr/local/lib/travisos/terminal-xsession"
 echo 'ExecStart=agetty tty1' > "$T/getty"
 run cloud A=1; ok "no autologin: login is left alone" "$calls|$next|$rc" "||1"
 echo 0 > "$T/uid"

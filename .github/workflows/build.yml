@@ -22,7 +22,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xorriso cpio xz-utils mtools shellcheck fonts-dejavu-core debconf-utils python3-cairocffi
+          sudo apt-get install -y -qq xorriso cpio xz-utils mtools shellcheck fonts-dejavu-core debconf-utils python3-cairocffi tmux less
 
       - name: Lint scripts
         run: |
@@ -38,6 +38,8 @@ jobs:
           sh tests/test-pick-disk.sh
           sh tests/test-status.sh
           sh tests/test-session.sh
+          sudo install -D layer/files/usr/local/lib/travisos/tmux-click /usr/local/lib/travisos/tmux-click
+          python3 tests/test-mouse.py layer/files/usr/local/share/travisos/tmux.conf
           sudo sh tests/test-copy-files.sh
           sudo debconf-set-selections -c installer/preseed.cfg
 
