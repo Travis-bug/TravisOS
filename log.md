@@ -293,3 +293,7 @@ Format: date — scope (unit / integration / hardware) — result — notes
   - the stream was already 1280x720, so the smaller screen doesn't address this.
 - Earlier frame rate results looked fine because the late frames were smooth.
 - Next idea, not built: limit the stream to about 4 Mbps so frames are lighter.
+- checked against a phone video of the same session (starts 18:21:03): letting go
+  of the walk key at 0:27 stopped the character about 2.1 s later, and pressing
+  one at 0:44 moved it about 0.25 s later. The browser's wait numbers for those
+  stretches were 1.4 s and 0.15 s (10 s averages), so they track the real delay.
