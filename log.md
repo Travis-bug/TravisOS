@@ -281,3 +281,15 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - the browser process that runs the game page was the busiest by far (about 88%
   of one core averaged since launch, graphics process 25%, Xorg 10%). Software
   video decoding may happen inside it, so this does not yet separate the two.
+
+## 2026-12-22 (delay while streaming)
+- fourth Fortnite session, 18:12-18:25, screen at 1280x720, timing read from the
+  browser's own stream numbers. CAUSE FOUND for "the delay is abysmal": frames
+  queue on the Air before they are shown.
+  - trip to Xbox and back: usually 21-39 ms, so not the network
+  - wait on the Air: often 0.2 s or less, but up to 4.2 s in busy scenes
+  - unpacking a frame: 5-12 ms in calm scenes, 15-20 ms in busy ones. At 60
+    frames a second there are only 16.7 ms for each, so busy scenes pile up.
+  - the stream was already 1280x720, so the smaller screen doesn't address this.
+- Earlier frame rate results looked fine because the late frames were smooth.
+- Next idea, not built: limit the stream to about 4 Mbps so frames are lighter.
