@@ -37,6 +37,7 @@ jobs:
         run: |
           sh tests/test-pick-disk.sh
           sh tests/test-status.sh
+          sh tests/test-session.sh
           sudo sh tests/test-copy-files.sh
           sudo debconf-set-selections -c installer/preseed.cfg
 
