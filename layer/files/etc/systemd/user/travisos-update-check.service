@@ -1,0 +1,10 @@
+[Unit]
+Description=Look for a TravisOS update approved by Travis
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/travisos-update-check
+# stay out of the way of games
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle

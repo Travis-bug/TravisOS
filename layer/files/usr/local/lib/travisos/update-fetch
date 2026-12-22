@@ -1,0 +1,12 @@
+#!/bin/sh
+# Download the list of new commits: update-fetch <repo folder>
+# Changes nothing in the folder's files. Test hook: TRAVISOS_REPO.
+export GIT_TERMINAL_PROMPT=0
+src="$1"; ref=main:refs/remotes/origin/main
+if [ ! -d "$src/.git" ]; then
+	exec timeout 180 git clone -q "${TRAVISOS_REPO:-https://github.com/Travis-bug/TravisOS.git}" "$src"
+fi
+if [ "$(git -C "$src" rev-parse --is-shallow-repository)" = true ]; then
+	exec timeout 180 git -C "$src" fetch -q --unshallow origin "$ref"
+fi
+exec timeout 60 git -C "$src" fetch -q origin "$ref"

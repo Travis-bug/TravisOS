@@ -1,26 +1,75 @@
 #!/bin/sh
-# travisos-updateSYS — get the latest TravisOS from GitHub and apply it.
-# Keeps a copy of the repo in ~/TravisOS; your games, Wi-Fi and sign-ins
-# are not touched. Debian's own updates are separate: sudo apt upgrade.
-set -e
-REPO=https://github.com/Travis-bug/TravisOS.git
-SRC="$HOME/TravisOS"
+# travisos-updateSYS — install the newest TravisOS that Travis has approved.
+# Shows what's new, asks, wants the password, installs, then restarts.
+# Your games, Wi-Fi and sign-ins are not touched. Debian's own updates are
+# separate: sudo apt upgrade.  (--ask: called from the update window.)
+SRC="${TRAVISOS_SRC:-$HOME/TravisOS}"
+CACHE="$HOME/.cache/travisos"
+have="$(cat "${TRAVISOS_STATE:-/var/lib/travisos}/installed" 2>/dev/null)"
+mkdir -p "$CACHE"
+hold() { printf '\n  Press Enter to close. '; read -r _; }
 
 if [ "$(id -u)" = 0 ]; then
 	echo "Run it without sudo: travisos-updateSYS (it asks for your password itself)."
 	exit 1
 fi
 
-if [ -d "$SRC/.git" ]; then
+if [ "${1:-}" != --ask ]; then
 	echo "Checking GitHub for TravisOS updates..."
-	git -C "$SRC" pull --ff-only
-else
-	echo "Downloading TravisOS from GitHub..."
-	git clone --depth 1 "$REPO" "$SRC"
+	: > "$CACHE/update-declined"
+	if ! /usr/local/lib/travisos/update-fetch "$SRC"; then
+		echo "Couldn't reach GitHub. Check the Wi-Fi with: nmtui"
+		exit 1
+	fi
 fi
 
-echo "Applying it (this takes a few minutes)..."
-sudo bash "$SRC/layer/install.sh"
+new="$(/usr/local/lib/travisos/update-find "$SRC")"
+if [ $? = 2 ]; then
+	echo "Travis's key isn't on this Mac yet (/etc/travisos/travis.gpg), so updates can't be checked."
+	echo "After Travis has approved his first update, run this once:"
+	echo "  cd ~/TravisOS && git pull && sudo bash layer/install.sh"
+	exit 1
+fi
+if [ -z "$new" ]; then
+	echo "TravisOS is up to date."
+	n="$(git -C "$SRC" rev-list --count "$have..origin/main" 2>/dev/null)"
+	[ "${n:-0}" -gt 0 ] && echo "($n newer changes are on GitHub, but Travis hasn't approved them yet.)"
+	exit 0
+fi
 
 echo
-echo "TravisOS $(cat "$SRC/VERSION" 2>/dev/null) is applied. Restart to use it:  sudo reboot"
+echo "  TravisOS has noticed an update."
+echo "  Signed by Travis: yes, checked with his key."
+echo
+echo "  What's new:"
+news="$(git -C "$SRC" log --no-merges --format='   - %s' "${have:+$have..}$new" | grep -v ': verified by Travis$' | cut -c1-72)"
+echo "$news" | head -n 9
+n=$(($(echo "$news" | wc -l) - 9))
+[ "$n" -gt 0 ] && echo "   ...and $n more"
+echo
+echo "  The Mac restarts when it's done, so save your work first."
+# Only a clear answer counts: this window can open while someone is typing.
+while :; do
+	printf '  Install it now? Type yes or no: '
+	read -r answer || exit 0
+	case "$answer" in
+		y|Y|yes|YES|Yes) break ;;
+		n|N|no|NO|No)
+			echo "$new" > "$CACHE/update-declined"
+			echo "  OK, not now. To install it later: travisos-updateSYS"
+			sleep 2
+			exit 0 ;;
+	esac
+done
+echo
+if ! sudo -p '  Password for this Mac: ' /usr/local/sbin/travisos-apply-update "$new"; then
+	echo
+	echo "  The update was NOT installed. Nothing restarts."
+	hold
+	exit 1
+fi
+echo
+echo "  Installed. Restarting in 10 seconds (Ctrl+C to stay)."
+trap 'echo; echo "  Not restarting. The update is used after the next restart."; sleep 2; exit 0' INT
+sleep 10
+sudo -n systemctl reboot || systemctl reboot

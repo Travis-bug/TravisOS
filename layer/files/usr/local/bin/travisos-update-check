@@ -1,0 +1,34 @@
+#!/bin/sh
+# travisos-update-check — look for a TravisOS update and tell the user.
+# Runs every 20 minutes (travisos-update-check.timer). It only looks: nothing
+# is installed without a "yes" and the password. With --remind it doesn't use
+# the network and only repeats a notice that hasn't been answered.
+SRC="${TRAVISOS_SRC:-$HOME/TravisOS}"
+RUN="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+CACHE="$HOME/.cache/travisos"
+mkdir -p "$CACHE"
+
+if [ "${1:-}" != --remind ]; then
+	/usr/local/lib/travisos/update-fetch "$SRC" 2>/dev/null || exit 0
+	/usr/local/lib/travisos/update-find "$SRC" > "$RUN/travisos-update" 2>/dev/null
+fi
+
+new="$(cat "$RUN/travisos-update" 2>/dev/null)"
+[ -n "$new" ] || exit 0
+# answered "no" to this one already? the status bar still shows it
+[ "$(cat "$CACHE/update-declined" 2>/dev/null)" = "$new" ] && exit 0
+
+if tmux list-clients 2>/dev/null | grep -q .; then
+	# Terminal mode: ask in a window on top, unless one is already open
+	exec 9> "$RUN/travisos-update-ask"
+	flock -n 9 || exit 0
+	exec 9>&-
+	c="$(tmux list-clients -F '#{client_name}' | head -n1)"
+	tmux run-shell -b "tmux display-popup -c '$c' -w 78 -h 22 -T ' TravisOS update ' -E 'flock -n $RUN/travisos-update-ask /usr/local/bin/travisos-updateSYS --ask'"
+elif [ "$(cat "$CACHE/update-shown" 2>/dev/null)" != "$new" ] && command -v osd_cat >/dev/null; then
+	# Playing: a line of text on the screen that doesn't take over the keys
+	echo "TravisOS update ready. Open Terminal mode to install it." |
+		DISPLAY=:0 XAUTHORITY="$HOME/.Xauthority" osd_cat -p top -A center -o 30 -d 8 -c white -O 2 \
+			-f '-*-*-bold-r-*-*-24-*-*-*-*-*-*-*' 2>/dev/null && echo "$new" > "$CACHE/update-shown"
+fi
+exit 0

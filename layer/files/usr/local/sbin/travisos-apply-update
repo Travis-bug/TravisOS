@@ -1,0 +1,33 @@
+#!/bin/sh
+# travisos-apply-update <commit> — run by travisos-updateSYS with sudo.
+# Downloads the code again into a folder only root can change, checks the
+# signature itself, and installs exactly the commit the user said yes to.
+# Test hooks: TRAVISOS_REPO, TRAVISOS_STATE (sudo removes them).
+set -eu
+want="${1:?commit missing}"
+case "$want" in *[!0-9a-f]*) echo "Not a commit: $want" >&2; exit 1 ;; esac
+[ "${#want}" = 40 ] || { echo "Not a full commit: $want" >&2; exit 1; }
+STATE="${TRAVISOS_STATE:-/var/lib/travisos}"
+SRC="$STATE/src"
+export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_GLOBAL=/dev/null HOME=/root
+umask 022
+mkdir -p "$STATE"
+if [ -d "$SRC/.git" ]; then
+	git -C "$SRC" fetch -q origin main:refs/remotes/origin/main
+else
+	git clone -q --no-checkout "${TRAVISOS_REPO:-https://github.com/Travis-bug/TravisOS.git}" "$SRC"
+fi
+if ! git -C "$SRC" merge-base --is-ancestor "$want" origin/main; then
+	echo "This update isn't on GitHub's main version. Stopped." >&2; exit 1
+fi
+if ! /usr/local/lib/travisos/update-verify "$SRC" "$want"; then
+	echo "This update is NOT signed by Travis. Stopped." >&2; exit 1
+fi
+have="$(cat "$STATE/installed" 2>/dev/null || true)"
+if [ -n "$have" ] && ! git -C "$SRC" merge-base --is-ancestor "$have" "$want"; then
+	echo "This is older than what is installed. Stopped." >&2; exit 1
+fi
+git -C "$SRC" checkout -q --force --detach "$want"
+echo "Signature checked. Installing (a few minutes)..."
+bash "$SRC/layer/install.sh"
+echo "$want" > "$STATE/installed"

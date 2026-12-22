@@ -26,4 +26,6 @@ wifi="$(nmcli -t -f ACTIVE,SSID dev wifi 2>/dev/null | sed -n 's/^yes://p' | hea
 if [ -z "$wifi" ]; then
 	if ip route get 1.1.1.1 >/dev/null 2>&1; then wifi="online"; else wifi="offline"; fi
 fi
-printf '%s  %s  %s' "${bat:-ac}" "$ram" "$wifi"
+upd=""
+[ -s "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/travisos-update" ] && upd="update ready  "
+printf '%s%s  %s  %s' "$upd" "${bat:-ac}" "$ram" "$wifi"

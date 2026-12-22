@@ -1,0 +1,5 @@
+#!/bin/sh
+# git calls this to check a signature. It trusts one key file and nothing else.
+# git's arguments end with: --verify <signature file> -
+while [ $# -gt 2 ]; do shift; done
+exec gpgv --status-fd=1 --keyring "$TRAVISOS_KEY" "$1" -

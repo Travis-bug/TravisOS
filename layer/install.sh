@@ -21,6 +21,8 @@ PKGS=(
 	tmux htop git curl nano build-essential python3 console-setup
 	# ...in a window, so the trackpad works; xclip shares copied text
 	xterm xclip
+	# update check: git, signature check, on-screen notice while playing
+	gpgv xosd-bin xfonts-75dpi
 	# cloud mode: tiny X session + browser + sound
 	xserver-xorg-core xserver-xorg-video-nouveau xserver-xorg-input-libinput
 	xinit openbox chromium chromium-sandbox unclutter x11-xserver-utils
@@ -48,7 +50,7 @@ fi
 
 # ---------- 3. files: configs, commands, art ----------
 sh "$LAYER/copy-files.sh" "$LAYER/files" /
-chmod 755 /usr/local/bin/travisos-* /usr/local/lib/travisos/* \
+chmod 755 /usr/local/bin/travisos-* /usr/local/sbin/travisos-* /usr/local/lib/travisos/* \
 	/etc/systemd/system-generators/travisos-mode /etc/grub.d/09_travisos
 
 # ---------- 4. hardware tuning for the MacBookAir3,2 ----------
@@ -89,7 +91,15 @@ for size in 16 24; do
 done
 update-grub || log "update-grub failed"
 
-# ---------- 7. login banner ----------
+# ---------- 7. update check: every 20 minutes while someone is logged in ----------
+systemctl --global enable travisos-update-check.timer 2>/dev/null || log "update timer not enabled"
+# remember which commit this is, so the check knows what is new
+mkdir -p /var/lib/travisos
+if commit="$(git -c safe.directory='*' -C "$LAYER/.." rev-parse HEAD 2>/dev/null)"; then
+	echo "$commit" > /var/lib/travisos/installed
+fi
+
+# ---------- 8. login banner ----------
 cp /usr/local/share/travisos/issue /etc/issue
 cp /usr/local/share/travisos/motd /etc/motd
 

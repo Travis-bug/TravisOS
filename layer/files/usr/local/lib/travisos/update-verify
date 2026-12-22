@@ -1,0 +1,16 @@
+#!/bin/sh
+# Is this commit really from Travis? update-verify <repo folder> <commit>
+# Yes (exit 0) only if the message says "Verified-by: Travis" AND the commit is
+# signed with his GPG key. The words alone prove nothing, anyone can type them.
+# Every commit contains the fingerprint of the one before it, so one signature
+# also vouches for all the commits under it.
+# Test hook: TRAVISOS_ETC (default /etc/travisos).
+fpr="E9C5925D7A82921BE05B00E0A1B1DE744D26AF13"
+key="${TRAVISOS_ETC:-/etc/travisos}/travis.gpg"
+[ -n "${TRAVISOS_ETC:-}" ] && [ -r "$TRAVISOS_ETC/fingerprint" ] && fpr="$(cat "$TRAVISOS_ETC/fingerprint")"
+[ -s "$key" ] || exit 2
+
+git -C "$1" log -1 --format=%B "$2" 2>/dev/null | grep -qx "Verified-by: Travis" || exit 1
+export TRAVISOS_KEY="$key"
+git -C "$1" -c gpg.format=openpgp -c gpg.program=/usr/local/lib/travisos/gpgv-travis \
+	verify-commit --raw "$2" 2>&1 | grep -q "^\[GNUPG:\] VALIDSIG .*$fpr\$"

@@ -9,7 +9,7 @@ cat <<'EOF'
   travisos-session console   start console mode (RetroArch, controller, TV)
   travisos-games-scan        refresh the console menus after adding games
   nmtui                      connect to / change Wi-Fi networks
-  travisos-updateSYS         get the latest TravisOS from GitHub and apply it
+  travisos-updateSYS         install the newest update approved by Travis, then restart
   sudo apt update && sudo apt upgrade   Debian updates (kernel, browser, drivers)
   sudo bash /opt/travisos/install.sh   re-apply the TravisOS setup
 

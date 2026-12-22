@@ -1,0 +1,19 @@
+#!/bin/sh
+# Print the newest approved commit that is newer than the installed one:
+#   update-find <repo folder>     (nothing printed: no update)
+# Exit 2: no key on this Mac yet, so nothing can be checked.
+# Test hook: TRAVISOS_STATE (default /var/lib/travisos).
+repo="$1"
+have="$(cat "${TRAVISOS_STATE:-/var/lib/travisos}/installed" 2>/dev/null)"
+for c in $(git -C "$repo" rev-list --first-parent -n 200 origin/main 2>/dev/null); do
+	[ "$c" = "$have" ] && exit 0
+	/usr/local/lib/travisos/update-verify "$repo" "$c"
+	case $? in
+		0)
+			# only ever move forward from what is installed
+			if [ -n "$have" ] && ! git -C "$repo" merge-base --is-ancestor "$have" "$c" 2>/dev/null; then exit 0; fi
+			echo "$c"; exit 0 ;;
+		2) exit 2 ;;
+	esac
+done
+exit 0
