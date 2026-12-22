@@ -33,6 +33,19 @@ unset TRAVISOS_FRESH
 
 case "${1:-}" in
 	terminal)
+		[ -n "$fresh" ] || switch_mode terminal
+		# Full-screen terminal window, so the trackpad works. If the screen
+		# can't start, use the plain text console instead.
+		export TRAVISOS_X_ID="$$-$RANDOM$RANDOM"
+		startx /usr/local/lib/travisos/terminal-xsession -- /usr/bin/Xorg :0 \
+			-nolisten tcp vt"$(fgconsole 2>/dev/null || echo 1)" -keeptty
+		if [ "$(cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/travisos-x-ok" 2>/dev/null)" = "$TRAVISOS_X_ID" ]; then
+			exit 0
+		fi
+		echo "The mouse screen didn't start; using the plain text screen."
+		exec bash "$0" tmux
+		;;
+	tmux)
 		# The welcome screen runs inside tmux so it stays visible; then a shell.
 		welcome="clear; cat $SHARE/banner; /usr/local/bin/travisos-status; echo; echo '  Type travisos-help for commands.'; echo; exec bash"
 		exec tmux -f "$SHARE/tmux.conf" new-session -A -s main "$welcome"

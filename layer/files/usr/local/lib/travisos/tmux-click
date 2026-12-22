@@ -1,0 +1,35 @@
+#!/bin/sh
+# Move the typing cursor to a mouse click: tmux-click <socket> <pane> <x> <y>
+# Called by tmux.conf on a plain click. The shell only understands arrow keys,
+# so this presses Left/Right as often as needed. A click outside the command
+# being typed does nothing.
+sock="$1"; pane="$2"; mx="$3"; my="$4"
+t() { tmux -S "$sock" "$@"; }
+q() { t display-message -p -t "$pane" "$1"; }
+
+case "$(q '#{pane_in_mode}#{alternate_on}#{mouse_any_flag} #{pane_current_command}')" in
+	"000 bash"|"000 sh"|"000 dash"|"000 zsh"|"000 python3") ;;
+	*) exit 0 ;;
+esac
+cx="$(q '#{cursor_x}')"; cy="$(q '#{cursor_y}')"; w="$(q '#{pane_width}')"
+
+if [ "$my" -lt "$cy" ]; then top="$my"; bottom="$cy"; else top="$cy"; bottom="$my"; fi
+# A long command wraps: every row but its last is filled to the full width.
+# Prints the length of the clicked row, or nothing if the rows aren't one line.
+len="$(t capture-pane -p -N -t "$pane" -S "$top" -E "$bottom" | awk -v w="$w" -v want="$((my - top + 1))" -v last="$((bottom - top + 1))" '
+	NR < last && length($0) < w { bad = 1 }
+	NR == want { sub(/ +$/, ""); n = length($0) }
+	END { if (!bad) print n }')"
+[ -n "$len" ] || exit 0
+[ "$my" -ne "$cy" ] && [ "$len" -eq 0 ] && exit 0
+
+n=$(((my - cy) * w + mx - cx))
+if [ "$n" -gt 0 ]; then
+	# not past the end of the text (spaces typed before the cursor still count)
+	[ "$mx" -gt "$len" ] && mx="$len"
+	n=$(((my - cy) * w + mx - cx))
+	[ "$n" -gt 0 ] && t send-keys -t "$pane" -N "$n" Right
+elif [ "$n" -lt 0 ]; then
+	t send-keys -t "$pane" -N "$((-n))" Left
+fi
+exit 0

@@ -1,0 +1,15 @@
+#!/bin/sh
+# TravisOS terminal mode: one full-screen xterm running tmux, so the trackpad
+# works (pointer, scroll, select, copy, paste). The plain Linux text screen
+# can't do that. Mouse actions are set in tmux.conf.
+# travisos-session falls back to the text screen if this doesn't start.
+
+xset s off -dpms
+xset s noblank
+openbox --config-file /usr/local/share/travisos/openbox-rc.xml &
+# tell travisos-session that the screen came up
+[ -n "${TRAVISOS_X_ID:-}" ] && echo "$TRAVISOS_X_ID" > "$XDG_RUNTIME_DIR/travisos-x-ok"
+
+XENVIRONMENT=/usr/local/share/travisos/xterm.ad
+export XENVIRONMENT
+exec xterm -e /usr/local/bin/travisos-session tmux

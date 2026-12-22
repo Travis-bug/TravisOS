@@ -19,6 +19,8 @@ PKGS=(
 	firmware-brcm80211 mbpfan zram-tools brightnessctl
 	# terminal mode
 	tmux htop git curl nano build-essential python3 console-setup
+	# ...in a window, so the trackpad works; xclip shares copied text
+	xterm xclip
 	# cloud mode: tiny X session + browser + sound
 	xserver-xorg-core xserver-xorg-video-nouveau xserver-xorg-input-libinput
 	xinit openbox chromium chromium-sandbox unclutter x11-xserver-utils
@@ -63,6 +65,11 @@ systemctl disable ModemManager.service 2>/dev/null || true
 # console font that is readable on the 1440x900 screen
 if [ -f /etc/default/console-setup ]; then
 	sed -i 's/^FONTFACE=.*/FONTFACE="Terminus"/; s/^FONTSIZE=.*/FONTSIZE="12x24"/' /etc/default/console-setup
+fi
+
+# nano: click to move the cursor
+if [ -f /etc/nanorc ] && ! grep -q '^set mouse' /etc/nanorc; then
+	echo 'set mouse' >> /etc/nanorc
 fi
 
 # ---------- 5. user groups (brightness, sound, Wi-Fi without sudo) ----------
