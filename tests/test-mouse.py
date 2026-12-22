@@ -53,6 +53,8 @@ drag(2,6,0); w('X'); ok('typing drops the highlight and types',(line(0)[:2],'X' 
 w('\x05\x15clear\r'); w('echo '+'abcdefghij'*12); ev(0,50,0); ev(32,55,0); ev(32,3,1); ev(0,3,1,True); pump(.5); w('\x7f'); ok('delete across a wrapped line',len(t('capture-pane','-p','-J','-S','0','-E','2').strip()),127-14)
 w('\x05\x15clear\r'); w('echo one two\r'); w('echo keep'); drag(0,2,1); w('\x7f',.8); ok('old output is not deleted',(line(1),line(2)),('one two','$ echo keep'))
 w('\x05\x15clear\r'); w('echo one two'); drag(7,10,0); w('\x1b[7771~'); w('\x05'); w('\x1b[7770~'); ok('command+X cuts, command+V pastes',line(0),'$ echo twoone')
+drag(7,9,0); w('\x05\x15'); w('echo one two'); t('set-buffer','three'); drag(7,9,0); t('set-buffer','three'); w('\x1b[7770~'); ok('pasting over a highlight replaces it',line(0),'$ echo three two')
+w('\x05\x15clear\r'); w('echo one\r'); w('echo '); drag(0,2,1); w('\x1b[7770~'); ok('copy old output, paste into the command',line(2),'$ echo one')
 w('\x05\x15clear\r'); w('seq 100\r'); w('echo a bb c'); y=pos()[1]; drag(9,10,y); w('\x7f'); ok('delete works with a long history',line(y),'$ echo a  c')
 ev(0,2,y); ev(0,2,y,True); ev(0,7,y); ev(0,7,y,True); 
 for _ in range(2): ev(64,5,5)
