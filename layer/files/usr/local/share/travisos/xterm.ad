@@ -16,7 +16,7 @@
 *metaSendsEscape: true
 *termName: xterm-256color
 *VT100*translations: #override \n\
-  Ctrl Shift <Key>V: insert-selection(CLIPBOARD) \n\
+  Ctrl Shift <Key>V: string(0x1b) string("[7770~") \n\
   Ctrl Shift <Key>C: copy-selection(CLIPBOARD) \n\
   Mod4 <Key>V: string(0x1b) string("[7770~") \n\
   Mod4 <Key>X: string(0x1b) string("[7771~") \n\
