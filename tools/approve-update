@@ -1,0 +1,43 @@
+#!/bin/bash
+# approve-update — Travis runs this on his own Mac to approve what is on GitHub.
+# It shows the new changes, then adds an empty commit signed with his GPG key.
+# Macs running TravisOS only offer updates that have this signature.
+set -eu
+FPR="${TRAVISOS_FPR:-E9C5925D7A82921BE05B00E0A1B1DE744D26AF13}"
+cd "$(dirname "$0")/.."
+KEY=layer/files/etc/travisos/travis.gpg
+
+[ "$(git branch --show-current)" = main ] || { echo "Switch to main first: git checkout main"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "There are uncommitted changes here. Commit or remove them first."; exit 1; }
+gpg --list-secret-keys "$FPR" >/dev/null 2>&1 || { echo "Your signing key ($FPR) isn't on this Mac."; exit 1; }
+git pull -q --ff-only
+start="$(git rev-parse HEAD)"
+
+last="$(git log -1 --format=%H --grep='^Verified-by: Travis$')"
+if [ "$last" = "$start" ]; then echo "Everything on GitHub is already approved."; exit 0; fi
+
+echo "Changes you haven't approved yet:"
+echo
+git --no-pager log --reverse --format='  %h  %an  %s' ${last:+"$last.."}HEAD | tail -n 40
+echo
+[ -n "$last" ] && git --no-pager diff --stat "$last" HEAD | tail -n 15
+echo
+if [ -n "$last" ]; then echo "To read the code itself:  git diff $(git rev-parse --short "$last") HEAD"
+else echo "To read the code itself:  git log -p"; fi
+printf 'Approve these for your TravisOS Macs? Type yes: '
+read -r a
+[ "$a" = yes ] || { echo "Not approved. Nothing changed."; exit 0; }
+
+# First time: put your PUBLIC key in the repo, so the Macs can check with it.
+if [ ! -f "$KEY" ]; then
+	mkdir -p "$(dirname "$KEY")"
+	gpg --export --export-options export-minimal "$FPR" > "$KEY"
+	git add "$KEY"
+fi
+git -c gpg.format=openpgp commit -q --allow-empty -S"$FPR" -m "chore: verified by Travis
+
+* approve every change up to $(git rev-parse --short "$start") for TravisOS Macs
+
+Verified-by: Travis"
+git push -q origin main
+echo "Approved and pushed. Your Air will notice it within 20 minutes."
