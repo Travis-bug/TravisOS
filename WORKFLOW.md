@@ -45,7 +45,7 @@
   - terminal: `terminal-xsession` opens one full-screen xterm (`xterm.ad`) so the
     trackpad works, running banner + `travisos-status` + tmux (`tmux.conf`,
     `tmux-status`). `tmux-click` turns a click on the command line into
-    Left/Right key presses. If X doesn't start: the same tmux on the text screen.
+    Left/Right key presses; `tmux-delete` removes or replaces highlighted text. If X doesn't start: the same tmux on the text screen.
   - a mode typed by hand ends the tty1 login; the new autologin starts it.
   - cloud: checks Wi-Fi, then `startx` rootless Xorg on the same VT ->
     `cloud-xsession` -> openbox (keys only) + Chromium `--kiosk` on the local

@@ -200,3 +200,11 @@ Format: date — scope (unit / integration / hardware) — result — notes
   Virtual screen: PASS. On the Air: pending.
 - external keyboard (X68HE) — kept dropping and rejoining within 0.7 s in the
   Xorg log: OPEN. Cable, port or power suspected; needs a kernel log.
+- user test of Terminal mode, 14:12 — two bugs reported. (1) The highlight went
+  away on letting go, so copying looked broken: FAIL. (2) Delete changed the
+  highlight and then selected other text: FAIL. Cause: tmux copy mode closed
+  after copying, and its keyboard shortcuts were active while the button was
+  held. Fixed: the highlight stays, Delete / Command+X removes selected text
+  from the command being typed, pasting replaces it, and any other key returns
+  to typing. tests/test-mouse.py: PASS (30/30) in tmux 3.4; 28 of these also
+  run on the Air itself in tmux 3.5a: PASS.

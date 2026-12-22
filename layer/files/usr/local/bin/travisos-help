@@ -16,6 +16,7 @@ cat <<'EOF'
   Keys
   ----
   Terminal:    two fingers scroll · drag selects and copies · two-finger click pastes
+               Delete removes the highlighted part of your command (Command+X cuts it)
                click in the command you're typing to move there · arrows work too
                Command+V or Ctrl+Shift+V paste too · click once to leave the scrolled history
   Cloud mode:  Ctrl+Alt+Q quit · Alt+Left back · F1/F2 brightness · F10-F12 sound
