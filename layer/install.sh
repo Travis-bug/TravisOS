@@ -31,6 +31,11 @@ PKGS=(
 	# boot menu theme
 	grub-common
 )
+# The Debian installer comments out security updates when it can't reach
+# security.debian.org at that moment (happened on the real Air). Undo that.
+if [ -f /etc/apt/sources.list ]; then
+	sed -i 's/^#[[:space:]]*\(deb\(-src\)\? .*security\.debian\.org\)/\1/' /etc/apt/sources.list
+fi
 apt-get update
 if ! apt-get install -y --no-install-recommends "${PKGS[@]}"; then
 	log "bulk install failed; retrying one package at a time"
