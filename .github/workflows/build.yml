@@ -39,6 +39,7 @@ jobs:
           sh tests/test-status.sh
           sh tests/test-session.sh
           sudo install -D layer/files/usr/local/lib/travisos/tmux-click /usr/local/lib/travisos/tmux-click
+          sudo install -D layer/files/usr/local/lib/travisos/tmux-delete /usr/local/lib/travisos/tmux-delete
           python3 tests/test-mouse.py layer/files/usr/local/share/travisos/tmux.conf
           sudo sh tests/test-copy-files.sh
           sudo debconf-set-selections -c installer/preseed.cfg
