@@ -181,3 +181,14 @@ Format: date — scope (unit / integration / hardware) — result — notes
   (6/6). Ending the login by hand over SSH on the Air: tty1 back to the user,
   Xorg and Chromium running: PASS. New command itself on the Air: pending
   (needs travisos-updateSYS).
+
+## 2026-12-22 (mouse in Terminal mode)
+- unit + window — tests/test-mouse.py on tmux 3.4 and 3.5a (the Air's version),
+  and real pointer actions in a virtual 1440x900 screen: PASS (17/17).
+- Found while testing: (1) a drag dropped the last letter, because tmux's emacs
+  selection leaves out the letter under the pointer; fixed with vi selection.
+  (2) xterm ignored colours and size passed on the command line; moved to
+  xterm.ad. (3) one check expected new text after the clicked letter; it goes
+  before it, as in any editor, so the check was wrong. (4) 8 failures on Debian
+  came from the test system missing /proc and less, not from the feature.
+- hardware — trackpad on the Air: pending (needs travisos-updateSYS).

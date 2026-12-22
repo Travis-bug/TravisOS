@@ -4,7 +4,7 @@ cat <<'EOF'
   TravisOS commands
   -----------------
   travisos-status            battery, RAM, Wi-Fi, temperature
-  travisos-session terminal  start terminal mode (tmux)
+  travisos-session terminal  start terminal mode
   travisos-session cloud     start cloud gaming mode (needs Wi-Fi)
   travisos-session console   start console mode (RetroArch, controller, TV)
   travisos-games-scan        refresh the console menus after adding games
@@ -15,6 +15,9 @@ cat <<'EOF'
 
   Keys
   ----
+  Terminal:    two fingers scroll · drag selects and copies · two-finger click pastes
+               click in the command you're typing to move there · arrows work too
+               Ctrl+Shift+V pastes as well · click once to leave the scrolled history
   Cloud mode:  Ctrl+Alt+Q quit · Alt+Left back · F1/F2 brightness · F10-F12 sound
   Console:     hold Start+Select for the menu · games go in ~/Games/<console>/
   TV:          Mini DisplayPort to HDMI adapter; picture and sound move to the TV

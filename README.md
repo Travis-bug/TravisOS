@@ -9,7 +9,7 @@ system for this Mac and adds a boot menu with **modes**:
 
 | Mode | What it does |
 |------|--------------|
-| **Terminal** | Logs you in and opens a styled tmux workspace (C, Python, Git ready) |
+| **Terminal** | Logs you in and opens a styled tmux workspace (C, Python, Git ready). Trackpad: scroll, select, copy, paste, click to move the cursor |
 | **Cloud gaming** | Boots straight into a full-screen launcher for Xbox Cloud Gaming / GeForce NOW |
 | **Console (TV + controller)** | RetroArch full screen on the TV: NES, SNES, Game Boy/Color/Advance, Genesis; 440+ controllers work out of the box |
 | *(Server — planned)* | |

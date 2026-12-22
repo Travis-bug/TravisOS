@@ -42,7 +42,11 @@
   (name from `/etc/travisos/user`).
 - `/etc/profile.d/travisos.sh` runs on that tty1 login and calls
   `travisos-session <mode>`:
-  - terminal: banner + `travisos-status` + tmux (`tmux.conf`, `tmux-status`).
+  - terminal: `terminal-xsession` opens one full-screen xterm (`xterm.ad`) so the
+    trackpad works, running banner + `travisos-status` + tmux (`tmux.conf`,
+    `tmux-status`). `tmux-click` turns a click on the command line into
+    Left/Right key presses. If X doesn't start: the same tmux on the text screen.
+  - a mode typed by hand ends the tty1 login; the new autologin starts it.
   - cloud: checks Wi-Fi, then `startx` rootless Xorg on the same VT ->
     `cloud-xsession` -> openbox (keys only) + Chromium `--kiosk` on the local
     launcher page `cloud/index.html`.
@@ -85,6 +89,6 @@
 [Layer]      install.sh --> packages, configs, /etc/travisos/user, update-grub
             |
 [Modes]      GRUB entry --travisos.mode--> generator --autologin--> tty1
-             profile.d --> travisos-session --> tmux | X+Chromium kiosk | X+RetroArch
+             profile.d --> travisos-session --> X+xterm+tmux | X+Chromium kiosk | X+RetroArch
              tv-output --> picture + sound to the TV (cloud, console)
 ```
