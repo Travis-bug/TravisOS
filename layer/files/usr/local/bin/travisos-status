@@ -12,5 +12,11 @@ for b in /sys/class/power_supply/BAT*; do
 	[ "$d" -gt 0 ] && row "battery" "health $((f * 100 / d))% of new, $(cat "$b/cycle_count" 2>/dev/null || echo '?') cycles"
 	break
 done
-t="$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null)"
-[ -n "$t" ] && row "cpu temp" "$((t / 1000))°C"
+# CPU temperature: hottest core. (thermal_zone0 is the battery on this Mac.)
+SYS="${TRAVISOS_SYS:-/sys}"
+for h in "$SYS"/class/hwmon/hwmon*; do
+	[ "$(cat "$h/name" 2>/dev/null)" = coretemp ] || continue
+	t="$(cat "$h"/temp*_input 2>/dev/null | sort -n | tail -n1)"
+	[ -n "$t" ] && row "cpu temp" "$((t / 1000))°C"
+	break
+done
