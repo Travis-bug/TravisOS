@@ -14,8 +14,6 @@ Format: date — scope (unit / integration / hardware) — result — notes
   broadcom-sta-dkms is NOT available as a firmware package, so it is not used.
 
 ## Open items
-- [hardware] system folders on the Air still owned by travis-bug — run
-  travisos-updateSYS again, then verify.
 - [hardware] nouveau VRAM_LIMIT messages, and GPU temperature while streaming.
 - [hardware] TV picture and sound, controllers, emulator speed — untested.
 - [hardware] "Keep macOS" layout relies on partman reusing Apple's existing EFI
@@ -135,7 +133,8 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - cloud mode — FAIL: chosen from the boot menu it stopped with "Not online
   yet", because it checked right after autologin, before Wi-Fi had joined.
   Fixed: travisos-session waits up to 30 s with nm-online. Starting it by hand
-  once online: launcher and the Xbox site load: PASS. Boot-menu retest: pending.
+  once online: launcher and the Xbox site load: PASS. Boot-menu retest 2026-12-22 (travisos.mode=cloud): opens by
+  itself: PASS.
 - launcher text — the Xbox tile said only Game Pass Ultimate can stream;
   Essential and Premium can too. Text corrected.
 
@@ -165,4 +164,5 @@ Format: date — scope (unit / integration / hardware) — result — notes
   from the SD card was not affected (files packed as root).
 - Fix: layer/copy-files.sh always writes root:root without group write and
   repairs folders already changed. Test reproduces the damage: PASS (5/5).
-  Repair on the Air: pending.
+  Repair on the Air with travisos-updateSYS: all folders root:root 755, no
+  files outside /home owned by travis-bug: PASS.
