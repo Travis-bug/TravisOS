@@ -128,3 +128,19 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - update path — first update from GitHub on the Air (git clone + layer
   install.sh): all packages already current, update-grub ran, ended with
   "[travisos] done (user=travis-bug)": PASS. travisos-updateSYS now installed.
+
+## 2026-12-22 (real hardware over SSH)
+- health check — no failed services, mbpfan/zramswap/fstrim active, Wi-Fi
+  5 GHz (540 Mbit/s link rate), 3.1 of 110 GB used, fan 2003 rpm: PASS.
+- battery reading — FAIL: status bar said 40% while the battery was full.
+  Cause: "capacity" is relative to the design charge on this Mac. Fixed to
+  charge_now / charge_full; the Air now reads 100%: PASS.
+- cpu temp — FAIL: showed 31C from thermal_zone0 (the battery sensor) while the
+  cores were at 53C. Fixed to coretemp; the Air reads 56C: PASS.
+- security updates — still commented out from the install. install.sh now
+  restores them; dry run on the Air's sources.list gives the right lines: PASS.
+  Applied on the Air: pending (needs travisos-updateSYS).
+- USB-A to USB-C cable to the newer Mac: no USB lines in dmesg; use SSH.
+- Watch: nouveau "trapped read ... VRAM_LIMIT" about every 10-20 min in
+  Terminal mode, no visible effect. GPU 66C at idle; mbpfan follows the CPU
+  sensors only.
