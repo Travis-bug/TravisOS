@@ -208,3 +208,8 @@ Format: date — scope (unit / integration / hardware) — result — notes
   from the command being typed, pasting replaces it, and any other key returns
   to typing. tests/test-mouse.py: PASS (30/30) in tmux 3.4; 28 of these also
   run on the Air itself in tmux 3.5a: PASS.
+- copy cleanup (Travis's design review) — letting go in the empty area copied a
+  hidden line break, and a drag over empty space replaced the last copy with
+  blank lines: FAIL. Fixed with tmux-copy: spaces and line breaks at the end are
+  stripped, and empty drags are ignored. tests/test-mouse.py: PASS (35/35) in
+  tmux 3.4 and on the Air itself in tmux 3.5a. Installed on the Air: pending.
