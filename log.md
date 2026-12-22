@@ -117,7 +117,7 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - install — completed. security.debian.org was unreachable during the install,
   so the installer commented it out of /etc/apt/sources.list: open item.
 - first boot — kernel 6.12 boots from the SSD, autologin to Terminal mode with
-  tmux, banner, zram (1829M) and swap (975M) active, ~277 MB RAM used: PASS.
+  tmux, banner, zram (1029M) and swap (975M) active, ~277 MB RAM used: PASS.
 - installed boot menu — screen stays blank with a cursor for the timeout,
   then the saved default starts: FAIL. Same firmware behaviour as the
   installer: gfxterm doesn't draw on this Air. Fix: GRUB_TERMINAL_OUTPUT=console
@@ -127,7 +127,15 @@ Format: date — scope (unit / integration / hardware) — result — notes
   first boot (status bar shows the network name): PASS.
 - update path — first update from GitHub on the Air (git clone + layer
   install.sh): all packages already current, update-grub ran, ended with
-  "[travisos] done (user=travis-bug)": PASS. travisos-updateSYS now installed.
+  "[travisos] done (user=travis-bug)". travisos-updateSYS now installed.
+  Logged as PASS at the time, but this path also changed system folder
+  ownership; see 2026-12-22.
+- cloud mode — FAIL: chosen from the boot menu it stopped with "Not online
+  yet", because it checked right after autologin, before Wi-Fi had joined.
+  Fixed: travisos-session waits up to 30 s with nm-online. Starting it by hand
+  once online: launcher and the Xbox site load: PASS. Boot-menu retest: pending.
+- launcher text — the Xbox tile said only Game Pass Ultimate can stream;
+  Essential and Premium can too. Text corrected.
 
 ## 2026-12-22 (real hardware over SSH)
 - health check — no failed services, mbpfan/zramswap/fstrim active, Wi-Fi
@@ -139,7 +147,7 @@ Format: date — scope (unit / integration / hardware) — result — notes
   cores were at 53C. Fixed to coretemp; the Air reads 56C: PASS.
 - security updates — still commented out from the install. install.sh now
   restores them; dry run on the Air's sources.list gives the right lines: PASS.
-  Applied on the Air: pending (needs travisos-updateSYS).
+  Applied on the Air with travisos-updateSYS; Chromium and dbus updated: PASS.
 - USB-A to USB-C cable to the newer Mac: no USB lines in dmesg; use SSH.
 - Watch: nouveau "trapped read ... VRAM_LIMIT" about every 10-20 min in
   Terminal mode, no visible effect. GPU 66C at idle; mbpfan follows the CPU
