@@ -22,7 +22,7 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xorriso cpio xz-utils mtools shellcheck fonts-dejavu-core debconf-utils python3-cairocffi tmux less
+          sudo apt-get install -y -qq xorriso cpio xz-utils mtools shellcheck fonts-dejavu-core debconf-utils python3-cairocffi tmux less gpg gpgv
 
       - name: Lint scripts
         run: |
@@ -31,7 +31,8 @@ jobs:
             layer/files/etc/grub.d/09_travisos layer/files/etc/profile.d/travisos.sh \
             layer/files/usr/local/lib/travisos/* \
             layer/files/usr/local/bin/travisos-status layer/files/usr/local/bin/travisos-help
-          shellcheck build.sh layer/install.sh layer/files/usr/local/bin/travisos-session
+          shellcheck -s sh layer/files/usr/local/bin/travisos-update* layer/files/usr/local/sbin/*
+          shellcheck build.sh tools/approve-update layer/install.sh layer/files/usr/local/bin/travisos-session
 
       - name: Unit tests
         run: |
@@ -43,6 +44,8 @@ jobs:
           sudo install -D layer/files/usr/local/lib/travisos/tmux-copy /usr/local/lib/travisos/tmux-copy
           python3 tests/test-mouse.py layer/files/usr/local/share/travisos/tmux.conf
           sudo sh tests/test-copy-files.sh
+          sudo install -t /usr/local/lib/travisos layer/files/usr/local/lib/travisos/update-* layer/files/usr/local/lib/travisos/gpgv-travis
+          sh tests/test-update.sh
           sudo debconf-set-selections -c installer/preseed.cfg
 
       - name: Build ISO
