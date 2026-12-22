@@ -192,3 +192,11 @@ Format: date — scope (unit / integration / hardware) — result — notes
   before it, as in any editor, so the check was wrong. (4) 8 failures on Debian
   came from the test system missing /proc and less, not from the feature.
 - hardware — trackpad on the Air: pending (needs travisos-updateSYS).
+- hardware, 14:09 — Terminal window, pointer and a USB mouse (Logitech G900)
+  work on the Air: PASS. Copying worked (28 copies in tmux), but pasting typed
+  "vvvv": FAIL. Cause: Command+V, the Mac habit, was not set up; only
+  Ctrl+Shift+V and right click pasted. Fixed: Command+V pastes, other Command
+  keys no longer type letters, and a "Copied" note shows after each copy.
+  Virtual screen: PASS. On the Air: pending.
+- external keyboard (X68HE) — kept dropping and rejoining within 0.7 s in the
+  Xorg log: OPEN. Cable, port or power suspected; needs a kernel log.
