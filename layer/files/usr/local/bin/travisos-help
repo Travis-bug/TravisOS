@@ -17,7 +17,7 @@ cat <<'EOF'
   ----
   Terminal:    two fingers scroll · drag selects and copies · two-finger click pastes
                click in the command you're typing to move there · arrows work too
-               Ctrl+Shift+V pastes as well · click once to leave the scrolled history
+               Command+V or Ctrl+Shift+V paste too · click once to leave the scrolled history
   Cloud mode:  Ctrl+Alt+Q quit · Alt+Left back · F1/F2 brightness · F10-F12 sound
   Console:     hold Start+Select for the menu · games go in ~/Games/<console>/
   TV:          Mini DisplayPort to HDMI adapter; picture and sound move to the TV
