@@ -273,3 +273,11 @@ Format: date — scope (unit / integration / hardware) — result — notes
   of video, about a fifth of its total power. The clip is simpler than a game,
   but it suggests much of the load while streaming is the browser around the
   video, not only the decoding. That corrects the earlier "mostly unpacking video".
+- third Fortnite session, 17:58-18:03, decoder installed but never loaded by
+  Chromium (checked every 10 s): 47.9 frames a second on average (40.6 to 56.0),
+  95% CPU, 11 freezes over 0.1 s in 5.5 minutes, longest 0.19 s, 4.9 Mbps,
+  hottest 85°C processor / 89°C graphics. So the decoder explains none of the
+  difference between sessions. No crash.
+- the browser process that runs the game page was the busiest by far (about 88%
+  of one core averaged since launch, graphics process 25%, Xorg 10%). Software
+  video decoding may happen inside it, so this does not yet separate the two.
