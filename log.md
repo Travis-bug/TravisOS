@@ -236,3 +236,13 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - Bottleneck: the processor, mostly unpacking video inside Chromium.
   Next: the same test with the stream set to 720p.
 - X68HE keyboard and G900 mouse stayed connected for the whole session.
+- cause found for part of the load, 16:01: the clock source is hpet, because this
+  processor's own clock (TSC) stops in deep sleep (C2/C3) and Linux then drops
+  it. Measured on the Air: 1508 ns to read the time, against 20 ns for the TSC.
+  Change: Cloud and Console boot with deep sleep off. tests/test-boot-screen.sh:
+  PASS (9/9). Effect on frame rate: not measured yet; needs the update and a
+  start from the boot menu. Expect more idle power use in those two modes.
+- travisos-screen 720|full added to compare a 720p picture while playing. Not
+  tried on the Air yet.
+- Xbox's settings on the website have no resolution choice (checked by Travis).
+  The stream used 4-6 Mbps, which fits Xbox's own figure for 720p.
