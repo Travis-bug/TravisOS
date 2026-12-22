@@ -45,7 +45,7 @@ if ! apt-get install -y --no-install-recommends "${PKGS[@]}"; then
 fi
 
 # ---------- 3. files: configs, commands, art ----------
-cp -a "$LAYER/files/." /
+sh "$LAYER/copy-files.sh" "$LAYER/files" /
 chmod 755 /usr/local/bin/travisos-* /usr/local/lib/travisos/* \
 	/etc/systemd/system-generators/travisos-mode /etc/grub.d/09_travisos
 
