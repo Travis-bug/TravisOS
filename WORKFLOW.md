@@ -93,3 +93,19 @@
              profile.d --> travisos-session --> X+xterm+tmux | X+Chromium kiosk | X+RetroArch
              tv-output --> picture + sound to the TV (cloud, console)
 ```
+
+## Updates (signed by Travis)
+
+    push to GitHub -> tools/approve-update (his Mac, his GPG key) -> Air checks
+    every 20 min -> pop-up: yes/no -> password -> install -> restart
+
+- A commit counts as approved only if it says `Verified-by: Travis` **and** is
+  signed with his key (fingerprint fixed in `update-verify`). The words alone do
+  nothing. A commit ID covers all earlier commits, so one approval covers them.
+- `travisos-update-check` (user timer): `git fetch`, finds the newest approved
+  commit, then asks in a tmux pop-up. In a game it only shows a line of text.
+- `travisos-updateSYS`: what's new, yes/no, password, restart.
+- `travisos-apply-update` (root): downloads its own copy to `/var/lib/travisos`,
+  checks the signature again, refuses unapproved or older versions, installs.
+- The public key ships as `/etc/travisos/travis.gpg`. The private key stays on
+  Travis's Mac; nobody else, including Claude, can approve an update.

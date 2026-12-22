@@ -213,3 +213,12 @@ Format: date — scope (unit / integration / hardware) — result — notes
   blank lines: FAIL. Fixed with tmux-copy: spaces and line breaks at the end are
   stripped, and empty drags are ignored. tests/test-mouse.py: PASS (35/35) in
   tmux 3.4 and on the Air itself in tmux 3.5a. Installed on the Air: pending.
+
+## 2026-12-22 (signed updates)
+- tests/test-update.sh, with throw-away keys: PASS (20/20). Refused: unsigned
+  commits, the words without a signature, another key with the same name, a
+  forged copy of a real signature, later unapproved changes, older versions.
+- virtual screen: pop-up, unclear answer asked again, yes, password, install,
+  restart command: PASS. On-screen line for games: PASS (needs xfonts-75dpi).
+- tools/approve-update with a throw-away key and repo: PASS.
+- On the Air, with Travis's real key: pending his first approval.
