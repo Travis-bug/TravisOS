@@ -1,9 +1,22 @@
 #!/bin/sh
 # One-line status for the tmux bar: battery, RAM in use, Wi-Fi network.
+# Test hook: TRAVISOS_SYS (default /sys).
+SYS="${TRAVISOS_SYS:-/sys}"
 bat=""
-for b in /sys/class/power_supply/BAT*; do
+for b in "$SYS"/class/power_supply/BAT*; do
 	[ -r "$b/capacity" ] || continue
-	bat="bat $(cat "$b/capacity")%"
+	pct="$(cat "$b/capacity")"
+	# This Mac's "capacity" compares with a brand-new battery, so a worn one
+	# never passes ~40%. Compare with what the battery can hold today instead.
+	for k in charge energy; do
+		if [ ! -r "$b/${k}_now" ] || [ ! -r "$b/${k}_full" ]; then continue; fi
+		now="$(cat "$b/${k}_now")"; full="$(cat "$b/${k}_full")"
+		[ "${full:-0}" -gt 0 ] || continue
+		pct=$((now * 100 / full))
+		[ "$pct" -gt 100 ] && pct=100
+		break
+	done
+	bat="bat $pct%"
 	[ "$(cat "$b/status" 2>/dev/null)" = "Charging" ] && bat="$bat+"
 	break
 done
