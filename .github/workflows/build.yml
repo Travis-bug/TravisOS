@@ -31,7 +31,7 @@ jobs:
             layer/files/etc/grub.d/09_travisos layer/files/etc/profile.d/travisos.sh \
             layer/files/usr/local/lib/travisos/* \
             layer/files/usr/local/bin/travisos-status layer/files/usr/local/bin/travisos-help
-          shellcheck -s sh layer/files/usr/local/bin/travisos-update* layer/files/usr/local/sbin/*
+          shellcheck -s sh layer/files/usr/local/bin/travisos-update* layer/files/usr/local/bin/travisos-screen layer/files/usr/local/sbin/*
           shellcheck build.sh tools/approve-update layer/install.sh layer/files/usr/local/bin/travisos-session
 
       - name: Unit tests
@@ -39,6 +39,7 @@ jobs:
           sh tests/test-pick-disk.sh
           sh tests/test-status.sh
           sh tests/test-session.sh
+          sh tests/test-boot-screen.sh
           sudo install -D layer/files/usr/local/lib/travisos/tmux-click /usr/local/lib/travisos/tmux-click
           sudo install -D layer/files/usr/local/lib/travisos/tmux-delete /usr/local/lib/travisos/tmux-delete
           sudo install -D layer/files/usr/local/lib/travisos/tmux-copy /usr/local/lib/travisos/tmux-copy
