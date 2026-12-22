@@ -254,3 +254,11 @@ Format: date — scope (unit / integration / hardware) — result — notes
   are the main suspect because they were the newest change, but this is not
   proven. They are removed from the boot menu. Also seen: "efi_pstore writing
   error (-28)", so the crash report was not saved in the Mac's firmware memory.
+- the Air started normally in Terminal mode at 16:40, on the same kernel and
+  without the clock options. The crash report was saved after all, in
+  /var/lib/systemd/pstore (needs sudo to read).
+- second baseline, 17:40-17:47, Fortnite, same slow clock and full-size screen:
+  samples with moving video (2 Mbps or more) averaged 53 frames a second at 80%
+  CPU, against 42 at 97% earlier. A steady stretch from 17:43 held about 60 with
+  almost no freezes, but at only 2 Mbps, so it may have been a quiet scene or the
+  lobby. The two sessions are not directly comparable.
