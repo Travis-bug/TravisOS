@@ -18,7 +18,7 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - [hardware] TV picture and sound, controllers, emulator speed — untested.
 - [hardware] "Keep macOS" layout relies on partman reusing Apple's existing EFI
   partition — untested.
-- [hardware] Cloud gaming in Chromium at 720p on Core 2 Duo + nouveau — untested.
+- [hardware] Cloud gaming plays, but the processor is full (~97%). Compare 720p.
 
 ## 2026-12-21
 - unit — pick-disk.sh — FAIL then PASS. First run: 6/7; case "usb-says-fixed"
@@ -221,4 +221,18 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - virtual screen: pop-up, unclear answer asked again, yes, password, install,
   restart command: PASS. On-screen line for games: PASS (needs xfonts-75dpi).
 - tools/approve-update with a throw-away key and repo: PASS.
-- On the Air, with Travis's real key: pending his first approval.
+- On the Air: first update approved with Travis's real GPG key installed: PASS.
+  Pop-up on the Air: not seen yet.
+
+## 2026-12-22 (first cloud game on the real Air)
+- Fortnite on Xbox Cloud Gaming (free with ads), internal screen, mouse and
+  keyboard: a full match played, placed #28: PASS.
+- 15:37-15:39, streaming: about 42 new frames a second reached the screen
+  (35.7-46.1). 25 pauses over 0.1 s in 104 s; the longest was 0.57 s. The probe
+  took about 55 samples a second and used some CPU, so the real rate may be a
+  little higher.
+- CPU 95-98%, cores 85C, GPU 89C (limits 105C), fan 6000 of 6500 rpm, video
+  4-6 Mbps, 0 packets dropped by the Air, 7 ms to the internet, 770 MB free.
+- Bottleneck: the processor, mostly unpacking video inside Chromium.
+  Next: the same test with the stream set to 720p.
+- X68HE keyboard and G900 mouse stayed connected for the whole session.
