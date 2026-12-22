@@ -7,13 +7,8 @@ set -e
 UUID="${GRUB_DEVICE_UUID:?root filesystem UUID unknown}"
 ARGS="${GRUB_CMDLINE_LINUX:-} ${GRUB_CMDLINE_LINUX_DEFAULT:-}"
 
-# Games: keep the processor out of deep sleep. In deep sleep this Core 2 Duo's
-# own clock stops, so Linux reads the time from a chip that is 75 times slower
-# (1508 ns against 20 ns on the Air), and a browser asks for the time constantly.
-# Both options are needed: one per idle driver. Not for Terminal mode, where
-# sleeping saves battery and heat.
-FAST="intel_idle.max_cstate=1 processor.max_cstate=1"
-
+# Not used: "intel_idle.max_cstate=1 processor.max_cstate=1" (a faster clock for
+# games). The Air's first start after adding it crashed; see log.md, 2026-12-22.
 entry() { # entry <mode> <title> <hotkey> [extra kernel options]
 	cat <<EOF
 menuentry '$2' --class travisos --hotkey=$3 {
@@ -31,5 +26,5 @@ EOF
 }
 
 entry terminal "TravisOS  -  Terminal" t
-entry cloud    "TravisOS  -  Cloud gaming" g "$FAST"
-entry console  "TravisOS  -  Console (TV + controller)" p "$FAST"
+entry cloud    "TravisOS  -  Cloud gaming" g
+entry console  "TravisOS  -  Console (TV + controller)" p
