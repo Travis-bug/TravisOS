@@ -144,3 +144,15 @@ Format: date — scope (unit / integration / hardware) — result — notes
 - Watch: nouveau "trapped read ... VRAM_LIMIT" about every 10-20 min in
   Terminal mode, no visible effect. GPU 66C at idle; mbpfan follows the CPU
   sensors only.
+
+## 2026-12-22 (system folders owned by the user after an update)
+- hardware — after travisos-updateSYS, dbus setup warned "unsafe path
+  transition / (owned by travis-bug)": FAIL. /, /etc, /usr, /usr/local and the
+  folders the layer installs into were travis-bug, mode 775. sudoers and shadow
+  were not changed.
+- Cause: install.sh used "cp -a" from a clone made by the normal user, which
+  carries that owner and mode onto existing system folders. The first install
+  from the SD card was not affected (files packed as root).
+- Fix: layer/copy-files.sh always writes root:root without group write and
+  repairs folders already changed. Test reproduces the damage: PASS (5/5).
+  Repair on the Air: pending.
