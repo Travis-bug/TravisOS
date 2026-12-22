@@ -55,6 +55,13 @@ w('\x05\x15clear\r'); w('echo one two\r'); w('echo keep'); drag(0,2,1); w('\x7f'
 w('\x05\x15clear\r'); w('echo one two'); drag(7,10,0); w('\x1b[7771~'); w('\x05'); w('\x1b[7770~'); ok('command+X cuts, command+V pastes',line(0),'$ echo twoone')
 drag(7,9,0); w('\x05\x15'); w('echo one two'); t('set-buffer','three'); drag(7,9,0); t('set-buffer','three'); w('\x1b[7770~'); ok('pasting over a highlight replaces it',line(0),'$ echo three two')
 w('\x05\x15clear\r'); w('echo one\r'); w('echo '); drag(0,2,1); w('\x1b[7770~'); ok('copy old output, paste into the command',line(2),'$ echo one')
+raw=lambda:subprocess.run(S+['show-buffer'],capture_output=True,text=True).stdout
+w('\x05\x15clear\r'); w('printf "one two   \\nsecond line\\n%s\\n" '+'abcdefghij'*9+'\r'); y=t('capture-pane','-p').split('\n').index('one two')
+drag(0,40,y); ok('drag into empty space adds no line break',raw(),'one two')
+drag(6,0,y); ok('right to left copies the same',raw(),'one two')
+ev(0,0,y); ev(32,3,y+1); ev(32,5,y+1); ev(0,5,y+1,True); pump(.5); ok('two lines keep the break between them',raw(),'one two\nsecond')
+drag(0,30,18); ok('empty space keeps the last copy',raw(),'one two\nsecond')
+ev(0,0,y+2); ev(32,9,y+3); ev(32,40,y+3); ev(0,40,y+3,True); pump(.5); ok('a wrapped line stays one line',raw(),'abcdefghij'*9)
 w('\x05\x15clear\r'); w('seq 100\r'); w('echo a bb c'); y=pos()[1]; drag(9,10,y); w('\x7f'); ok('delete works with a long history',line(y),'$ echo a  c')
 ev(0,2,y); ev(0,2,y,True); ev(0,7,y); ev(0,7,y,True); 
 for _ in range(2): ev(64,5,5)
