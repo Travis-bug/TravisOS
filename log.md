@@ -297,3 +297,21 @@ Format: date — scope (unit / integration / hardware) — result — notes
   of the walk key at 0:27 stopped the character about 2.1 s later, and pressing
   one at 0:44 moved it about 0.25 s later. The browser's wait numbers for those
   stretches were 1.4 s and 0.15 s (10 s averages), so they track the real delay.
+
+## 2026-12-22 (making the stream lighter: Travis's four ideas)
+Tested on the Air with a blank browser profile.
+- Blocking VP9/AV1: not needed. Xbox already sends H.264, and the feature names
+  WebRtcAllowVP9Receive / WebRtcAllowAV1Receive aren't in Chromium 156.
+- Browser graphics options, same 720p60 clip for 20 s, one run each: NOT USED.
+  - none (as today): 64% CPU, 11 frames dropped of 1190
+  - ignore-gpu-blocklist + gpu-rasterization: 72%, 22 of 1192
+  - those + zero-copy + ANGLE: 81%, 71 of 1150
+  - they also switch on video decoding with the graphics chip, which crashed the
+    Air earlier. The tests above kept that part off.
+- Better xCloud 6.7.13: loads, and holds 720p / simple H.264 / 4 Mbps. Not tried
+  in a game yet. It only works on xbox.com/play, not the newer play.xbox.com.
+- zram: already there (1 GB, zstd, used before the SSD). Barely touched.
+- No heavy window manager: already the case (openbox only, no compositor).
+- FOUND: X picks a different display driver between starts. The old one (nouveau,
+  DRI2) leaves OpenGL to the processor (llvmpipe); modesetting uses the chip.
+  This matters for RetroArch. tools/gpu-draw fixes the choice; not turned on yet.

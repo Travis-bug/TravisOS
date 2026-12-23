@@ -49,7 +49,8 @@
     `tmux-copy` cleans the text and saves it to tmux and the clipboard. If X doesn't start: the same tmux on the text screen.
   - a mode typed by hand ends the tty1 login; the new autologin starts it.
   - cloud: checks Wi-Fi, then `startx` rootless Xorg on the same VT ->
-    `cloud-xsession` -> openbox (keys only) + Chromium `--kiosk` on the local
+    `cloud-xsession` -> openbox (keys only) + Chromium `--kiosk` (with the `xcloud`
+    extension: 720p, simple H.264, about 4 Mbps from xbox.com/play) on the local
     launcher page `cloud/index.html`.
   - console: `startx` -> `console-xsession` -> openbox + `travisos-games-scan`
     (writes one RetroArch playlist per `~/Games/<console>` folder with games)
