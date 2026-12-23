@@ -11,7 +11,10 @@ openbox --config-file /usr/local/share/travisos/openbox-rc.xml &
 /usr/local/lib/travisos/tv-output
 
 # Chromium tuned for 2 GB of RAM: few renderer processes, small cache.
+# The xcloud extension asks Xbox for a lighter stream (720p, simple H.264,
+# about 4 Mbps), because frames that take too long to unpack pile up as delay.
 exec chromium \
+	--load-extension=/usr/local/share/travisos/xcloud \
 	--kiosk \
 	--no-first-run \
 	--noerrdialogs \
