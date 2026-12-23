@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "TravisOS lighter Xbox stream",
+  "description": "Better xCloud 6.7.13 by redphx (MIT), locked to settings a Core 2 Duo can keep up with.",
+  "version": "6.7.13",
+  "content_scripts": [
+    {
+      "matches": ["https://www.xbox.com/*/play*", "https://www.xbox.com/*/auth/msa?*loggedIn*"],
+      "exclude_matches": ["https://www.xbox.com/*/xbox-game-pass/play-day-one"],
+      "js": ["lock-settings.js", "better-xcloud.user.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ]
+}
