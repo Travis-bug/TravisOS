@@ -1,0 +1,36 @@
+#!/bin/bash
+# gpu-draw on|off|status — let programs draw with the graphics chip.
+# The default display driver (nouveau, DRI2) is too old for current Mesa, so
+# browsers and RetroArch quietly fall back to drawing on the processor
+# ("llvmpipe"). "on" switches X to the modesetting driver, which offers DRI3.
+# Takes effect the next time a mode starts. "off" puts the old driver back.
+set -eu
+CONF=/etc/X11/xorg.conf.d/20-travisos-gpu.conf
+case "${1:-}" in
+	on)
+		[ "$(id -u)" = 0 ] || { echo "Run it with sudo." >&2; exit 1; }
+		mkdir -p "${CONF%/*}"
+		cat > "$CONF" <<-'CONFIG'
+			# TravisOS: draw with the graphics chip (needs DRI3).
+			Section "Device"
+				Identifier "GeForce 320M"
+				Driver "modesetting"
+				Option "AccelMethod" "glamor"
+				Option "DRI" "3"
+			EndSection
+		CONFIG
+		echo "On. Start a mode again to use it, for example: travisos-session terminal"
+		;;
+	off)
+		[ "$(id -u)" = 0 ] || { echo "Run it with sudo." >&2; exit 1; }
+		# X only reads names ending in .conf, so this turns it off and keeps a copy
+		if [ -e "$CONF" ]; then mv "$CONF" "$CONF.off"; fi
+		echo "Off. Start a mode again to use the old driver."
+		;;
+	status)
+		if [ -e "$CONF" ]; then echo "switch: on"; else echo "switch: off"; fi
+		log="$HOME/.local/share/xorg/Xorg.0.log"
+		grep -oE 'glamor X acceleration enabled on .*|\[DRI2\] +DRI driver: .*' "$log" 2>/dev/null | tail -1 || true
+		;;
+	*) echo "usage: gpu-draw on|off|status" >&2; exit 2 ;;
+esac
